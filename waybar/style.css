@@ -1,0 +1,55 @@
+/* Palette: same grays as the penguin */
+@define-color black  #080808;
+@define-color surface  #222222;
+@define-color muted  #aaaaaa;
+@define-color light  #e1e1e1;
+
+* {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: @black;
+    color: @muted;
+}
+
+#workspaces button {
+    padding: 0 6px;
+    color: @muted;
+    background: transparent;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+/* empty: almost fades into the background */
+#workspaces button.empty {
+    color: #666666;
+}
+
+#workspaces button:hover {
+    color: @light;
+    background: @surface;
+}
+
+/* active: inverted, like selected text */
+#workspaces button.active {
+    color: @black;
+    background: @light;
+}
+
+#clock {
+    color: @light;
+    font-weight: bold;
+}
+
+#cpu, #memory, #pulseaudio, #network {
+    padding: 0 10px;
+}
+
+#pulseaudio.muted, #network.disconnected {
+    color: #666666;
+}

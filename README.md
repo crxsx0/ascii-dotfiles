@@ -1,1 +1,40 @@
 # ascii-dotfiles
+
+A grayscale, text-only Hyprland desktop inspired by ASCII web design, with an
+animated penguin made of characters.
+
+![Desktop](screenshot.png)
+
+| Folder | What it is |
+|---|---|
+| `hypr/` | Hyprland: square 1px borders, no blur, no shadows |
+| `waybar/` | Text-only bar: `[01] [02]`, clock, CPU, RAM, volume, network |
+| `wofi/` | App launcher style |
+| `penguin/` | The animated penguin, written in Rust (about 8 MB of RAM) |
+
+## Install
+
+Needs Arch Linux and Hyprland 0.55 or newer (Lua config).
+
+```bash
+sudo pacman -S --needed hyprland kitty wofi waybar ttf-jetbrains-mono \
+    pipewire-pulse wireplumber rust
+git clone https://github.com/crxsx0/ascii-dotfiles.git ~/ascii-dotfiles
+~/ascii-dotfiles/install.sh
+```
+
+The installer links the files into `~/.config`, so editing the repo edits the
+desktop. Anything already there is moved to `~/.config/ascii-backup`.
+
+## Customize
+
+- **Penguin:** edit `penguin/penguin.conf` (motion, position, colors) or
+  `penguin/penguin.txt` (the drawing). Changes apply on save.
+  It is 880px tall by default; on small screens lower `cell`, e.g. `cell = 12`.
+- **Bar:** the palette is at the top of `waybar/style.css`.
+- **Windows:** gaps, borders and shortcuts are in `hypr/hyprland.lua`.
+
+## Credits
+
+The penguin was traced from a reference image whose author I haven't identified.
+If it's yours, please open an issue and I'll credit you.

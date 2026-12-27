@@ -56,6 +56,7 @@ local menu        = "wofi --show drun --prompt 'Buscar app:'"
 -- end)
 
 hl.on("hyprland.start", function()
+    hl.exec_cmd("~/.local/bin/penguin")
     hl.exec_cmd("command -v waybar >/dev/null 2>&1 && exec waybar")
 end)
 
@@ -102,8 +103,8 @@ hl.config({
         border_size = 1,
 
         col = {
-            active_border   = "rgba(d4f090ff)",
-            inactive_border = "rgba(475047ff)",
+            active_border   = "rgba(e1e1e1ff)",
+            inactive_border = "rgba(444444ff)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -211,7 +212,7 @@ hl.config({
     misc = {
         disable_hyprland_logo    = true,
         disable_splash_rendering = true,
-        background_color         = 0xff111411,
+        background_color         = 0xff222222,
     },
 })
 

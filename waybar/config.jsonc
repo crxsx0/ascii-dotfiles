@@ -1,0 +1,43 @@
+{
+    // WHAT the bar shows. Its look lives in style.css
+    "layer": "top",
+    "position": "top",
+    "height": 28,
+
+    "modules-left": ["hyprland/workspaces"],
+    "modules-center": ["clock"],
+    "modules-right": ["cpu", "memory", "pulseaudio", "network"],
+
+    // Hyprland reports the active workspace; this only draws [01] [02]...
+    "hyprland/workspaces": {
+        "format": "[{icon}]",
+        "format-icons": {
+            "1": "01", "2": "02", "3": "03", "4": "04", "5": "05",
+            "6": "06", "7": "07", "8": "08", "9": "09", "10": "10"
+        },
+        "persistent-workspaces": { "*": 5 },
+        "on-click": "activate"
+    },
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%Y-%m-%d}",
+        "tooltip": false
+    },
+
+    "cpu": { "format": "CPU {usage:02}%", "interval": 5, "tooltip": false },
+    "memory": { "format": "RAM {percentage:02}%", "interval": 5, "tooltip": false },
+
+    "pulseaudio": {
+        "format": "VOL {volume}%",
+        "format-muted": "VOL --",
+        "tooltip": false
+    },
+
+    "network": {
+        "format-ethernet": "NET UP",
+        "format-wifi": "NET {signalStrength}%",
+        "format-disconnected": "NET --",
+        "tooltip": false
+    }
+}
