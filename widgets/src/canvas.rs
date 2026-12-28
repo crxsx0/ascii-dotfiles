@@ -64,6 +64,14 @@ impl Canvas<'_> {
         }
     }
 
+    /// One pixel wide rectangle outline.
+    pub fn frame(&mut self, x: f32, y: f32, w: f32, h: f32, gray: u8) {
+        self.fill(x, y, w, 1.0, gray);
+        self.fill(x, y + h - 1.0, w, 1.0, gray);
+        self.fill(x, y, 1.0, h, gray);
+        self.fill(x + w - 1.0, y, 1.0, h, gray);
+    }
+
     /// `y` is the baseline.
     pub fn text(&mut self, font: &FontVec, size: f32, x: f32, y: f32, gray: u8, text: &str) {
         let scale = scale(font, size);

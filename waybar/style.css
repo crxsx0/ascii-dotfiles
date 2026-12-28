@@ -46,8 +46,13 @@ window#waybar {
     font-weight: bold;
 }
 
-#cpu, #memory, #pulseaudio, #battery, #network {
+#cpu, #custom-gpu, #memory, #pulseaudio, #battery, #network, #custom-control {
     padding: 0 10px;
+}
+
+#custom-control:hover {
+    color: @black;
+    background: @light;
 }
 
 #battery.critical:not(.charging) {

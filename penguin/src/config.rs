@@ -1,24 +1,31 @@
-//! Reads penguin.conf: `key = value` lines; lines starting with # are ignored.
+//! Reads <figure>.conf: `key = value` lines; lines starting with # are ignored.
 use std::{collections::HashMap, env, fs, path::PathBuf, str::FromStr, time::SystemTime};
 
 pub struct Config(HashMap<String, String>);
 
-pub fn dir() -> PathBuf {
+/// Which figure to draw: `penguin` by default, or the first argument.
+pub fn figure() -> String {
+    env::args().nth(1).unwrap_or_else(|| "penguin".into())
+}
+
+/// Path of the current figure's file with this extension.
+pub fn file(extension: &str) -> PathBuf {
     env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env::var_os("HOME").unwrap_or_default()).join(".config"))
         .join("penguin")
+        .join(format!("{}.{extension}", figure()))
 }
 
 /// Modification times, used to detect edits. None if a file can't be read.
 pub fn modified() -> Option<(SystemTime, SystemTime)> {
-    let time = |name: &str| fs::metadata(dir().join(name)).and_then(|m| m.modified()).ok();
-    Some((time("penguin.conf")?, time("penguin.txt")?))
+    let time = |extension: &str| fs::metadata(file(extension)).and_then(|m| m.modified()).ok();
+    Some((time("conf")?, time("txt")?))
 }
 
 impl Config {
     pub fn load() -> Self {
-        let text = fs::read_to_string(dir().join("penguin.conf"))
+        let text = fs::read_to_string(file("conf"))
             .unwrap_or_else(|_| include_str!("../penguin.conf").into());
         Config(
             text.lines()
@@ -35,6 +42,12 @@ impl Config {
 
     pub fn number<T: FromStr>(&self, key: &str, default: T) -> T {
         self.text(key).parse().unwrap_or(default)
+    }
+
+    /// `x, y`
+    pub fn point(&self, key: &str) -> Option<(f32, f32)> {
+        let (x, y) = self.text(key).split_once(',')?;
+        Some((x.trim().parse().ok()?, y.trim().parse().ok()?))
     }
 
     /// #rrggbb -> [r, g, b]

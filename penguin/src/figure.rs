@@ -1,5 +1,5 @@
 //! Decides which glyph goes in each cell at a given moment. Knows nothing about Wayland.
-use crate::config::{dir, Config};
+use crate::config::{file, Config};
 
 /// `base` is the original glyph (it sets the paper, i.e. the shading);
 /// `glyph` is the one currently drawn on top.
@@ -12,7 +12,7 @@ pub struct Cell {
 pub const EMPTY: u8 = b' '; // outside the figure
 pub const EYE: u8 = b'o'; // gap inside the figure
 
-// Anatomy of penguin.txt, in cells
+// Anatomy of penguin.txt, in cells. Other figures turn these motions off in their .conf
 const NECK: usize = 33; // the head is every row up to here
 const POMPOM: usize = 8;
 const EYE_COLS: [usize; 2] = [14, 27]; // first column of each 3x3 eye
@@ -42,7 +42,7 @@ struct Pose {
 
 impl Figure {
     pub fn new(config: &Config) -> Self {
-        let text = std::fs::read_to_string(dir().join("penguin.txt"))
+        let text = std::fs::read_to_string(file("txt"))
             .unwrap_or_else(|_| include_str!("../penguin.txt").into());
         let lines: Vec<&[u8]> = text.lines().map(str::as_bytes).collect();
         let rows = lines.len().max(1);

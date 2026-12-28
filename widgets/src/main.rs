@@ -5,20 +5,15 @@
 //!   widget.rs   what each widget shows and its layout
 //!   canvas.rs   draws glass and text
 //!   main.rs     talks to Wayland and decides when to redraw
-mod canvas;
-mod config;
-mod info;
 mod widget;
 
 use std::{
-    fs,
     os::{fd::AsFd, unix::process::CommandExt},
     process::Command,
     thread::sleep,
     time::{Duration, Instant},
 };
 
-use ab_glyph::FontVec;
 use memmap2::MmapMut;
 use rustix::{
     event::{poll, PollFd, PollFlags, Timespec},
@@ -36,6 +31,7 @@ use wayland_protocols_wlr::layer_shell::v1::client::{
 };
 
 use widget::{Content, Kind, Style};
+use widgets::{canvas, config, info};
 
 type Error = Box<dyn std::error::Error>;
 
@@ -63,11 +59,6 @@ struct Panel {
 fn main() -> Result<(), Error> {
     let config = config::Config::load();
     let modified = config::modified();
-    let font = |key: &str| -> Result<FontVec, Error> {
-        let path = config.text(key);
-        let data = fs::read(path).map_err(|e| format!("can't read {key} {path}: {e}"))?;
-        Ok(FontVec::try_from_vec(data)?)
-    };
 
     let connection = Connection::connect_to_env()?;
     let (globals, mut queue) = registry_queue_init::<State>(&connection)?;
@@ -91,8 +82,8 @@ fn main() -> Result<(), Error> {
     let (screen_w, screen_h) = state.sizes[PROBE].unwrap_or((1920, 1080));
 
     let style = Style {
-        regular: font("font")?,
-        bold: font("font_bold")?,
+        regular: config.font("font")?,
+        bold: config.font("font_bold")?,
         glass: canvas::Glass { tint: config.number("tint", 0.45), sheen: config.number("sheen", 0.12) },
         scale: (screen_h as f32 / 1080.0).min(screen_w as f32 / 1920.0),
     };

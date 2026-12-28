@@ -1,6 +1,7 @@
-//! Animated ASCII penguin, drawn on the desktop background.
+//! Animated ASCII figures, drawn on the desktop background.
+//! `penguin` draws the penguin; `penguin moon` draws moon.txt with moon.conf.
 //!
-//!   config.rs   reads penguin.conf
+//!   config.rs   reads the settings
 //!   figure.rs   decides which glyph goes in each cell (the motion)
 //!   painter.rs  turns cells into pixels
 //!   system.rs   checks for battery and fullscreen windows
@@ -34,9 +35,6 @@ use wayland_protocols_wlr::layer_shell::v1::client::{
 
 type Error = Box<dyn std::error::Error>;
 
-/// How much of the screen height the penguin fills with `cell = auto`.
-const SCREEN_PERCENT: usize = 82;
-
 #[derive(Default)]
 struct State {
     ready: bool,         // the compositor accepted the surface
@@ -61,7 +59,7 @@ fn main() -> Result<(), Error> {
     let layer_shell: ZwlrLayerShellV1 = globals.bind(&qh, 1..=4, ())?;
 
     let surface = compositor.create_surface(&qh, ());
-    let layer = layer_shell.get_layer_surface(&surface, None, Layer::Background, "penguin".into(), &qh, ());
+    let layer = layer_shell.get_layer_surface(&surface, None, Layer::Background, config::figure(), &qh, ());
     layer.set_exclusive_zone(-1); // don't get pushed around by the bar
 
     // Ask for the whole screen first, just to learn how big it is
@@ -73,7 +71,8 @@ fn main() -> Result<(), Error> {
         queue.blocking_dispatch(&mut state)?;
     }
     let (screen_w, screen_h) = (state.size.0 as usize, state.size.1 as usize);
-    let auto_size = (screen_h * SCREEN_PERCENT / 100 / figure.rows).min(screen_w / figure.cols);
+    let percent = config.number("height", 82usize); // of the screen, with `cell = auto`
+    let auto_size = (screen_h * percent / 100 / figure.rows).min(screen_w / figure.cols);
     let painter = painter::Painter::new(&config, auto_size);
     let size = painter.size;
     let (width, height) = (figure.cols * size, figure.rows * size);
@@ -82,12 +81,19 @@ fn main() -> Result<(), Error> {
     state.ready = false;
     let room = screen_w.saturating_sub(width) as i32;
     let margin = config.number("margin", 120).min(room / 2);
-    layer.set_anchor(match config.text("position") {
-        "left" => Anchor::Bottom | Anchor::Left,
-        "center" => Anchor::Bottom,
-        _ => Anchor::Bottom | Anchor::Right,
-    });
-    layer.set_margin(0, margin, 0, margin);
+    if let Some((x, y)) = config.point("position") {
+        // Same units as the widgets: px on a 1920x1080 screen
+        let scale = (screen_h as f32 / 1080.0).min(screen_w as f32 / 1920.0);
+        layer.set_anchor(Anchor::Top | Anchor::Left);
+        layer.set_margin((y * scale) as i32, 0, 0, (x * scale) as i32);
+    } else {
+        layer.set_anchor(match config.text("position") {
+            "left" => Anchor::Bottom | Anchor::Left,
+            "center" => Anchor::Bottom,
+            _ => Anchor::Bottom | Anchor::Right,
+        });
+        layer.set_margin(0, margin, 0, margin);
+    }
     layer.set_size(width as u32, height as u32);
     let no_input = compositor.create_region(&qh, ());
     surface.set_input_region(Some(&no_input)); // clicks go through
@@ -187,7 +193,7 @@ fn main() -> Result<(), Error> {
 
 /// Replaces this process with a fresh copy of itself.
 fn restart() -> Result<(), Error> {
-    Err(Command::new(std::env::current_exe()?).exec().into())
+    Err(Command::new(std::env::current_exe()?).args(std::env::args_os().skip(1)).exec().into())
 }
 
 impl Dispatch<ZwlrLayerSurfaceV1, ()> for State {

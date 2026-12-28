@@ -9,12 +9,14 @@ animated penguin made of characters.
 |---|---|
 | `hypr/` | Hyprland, lock screen (`hyprlock`) and idle timer (`hypridle`) |
 | `kitty/` | Terminal with a frosted glass background |
-| `dunst/` | Glass notifications |
+| `swaync/` | Notifications and control center (`Super + N`) |
+| `dunst/` | Glass notifications for the experimental control center |
+| `bin/` | `control-center`: opens the panel and switches between the two |
 | `sddm/` | Matching login screen (optional) |
-| `waybar/` | Bar with `[01] [02]` workspaces, clock, and CPU, RAM, volume, battery and network icons |
+| `waybar/` | Bar with `[01] [02]` workspaces, clock, and CPU, GPU, RAM, volume, battery and network icons |
 | `wofi/` | App launcher style |
 | `penguin/` | The animated penguin, written in Rust (about 8 MB of RAM) |
-| `widgets/` | Glass clock, calendar and system widgets, in Rust (about 5 MB of RAM) |
+| `widgets/` | Glass clock, calendar and system widgets, in Rust (about 5 MB of RAM). Also an experimental control center (about 10 MB, only while open): try it with `control-center use ascii`, go back with `control-center use swaync` |
 
 ## Install
 
@@ -23,7 +25,7 @@ Needs Arch Linux and Hyprland 0.55 or newer (Lua config).
 ```bash
 sudo pacman -S --needed hyprland kitty wofi waybar ttf-jetbrains-mono \
     pipewire-pulse wireplumber rust \
-    hyprlock hypridle dunst polkit-kde-agent noto-fonts-emoji ttf-nerd-fonts-symbols-mono
+    hyprlock hypridle swaync dunst polkit-kde-agent noto-fonts-emoji ttf-nerd-fonts-symbols-mono
 git clone https://github.com/crxsx0/ascii-dotfiles.git ~/ascii-dotfiles
 ~/ascii-dotfiles/install.sh
 ```
@@ -46,6 +48,8 @@ sudo ~/ascii-dotfiles/sddm/install.sh
 - **Glass:** `background_opacity` in `kitty/kitty.conf` sets how clear it is, and
   `decoration.blur` in `hypr/hyprland.lua` how frosted. On a slow GPU use
   `passes = 1`, or `enabled = false` to turn it off.
+- **Moon:** same idea, in `penguin/moon.conf` and `penguin/moon.txt`. Any other
+  drawing works too: add `name.txt` and `name.conf`, then run `penguin name`.
 - **Widgets:** edit `widgets/widgets.conf` to move, hide or tint them. `Super + D`
   shows the desktop.
 - **Bar:** the palette is at the top of `waybar/style.css`.

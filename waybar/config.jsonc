@@ -8,7 +8,7 @@
     "modules-left": ["hyprland/workspaces"],
     "modules-center": ["clock"],
     // battery only shows up on laptops
-    "modules-right": ["cpu", "memory", "pulseaudio", "battery", "network"],
+    "modules-right": ["cpu", "custom/gpu", "memory", "pulseaudio", "battery", "network", "custom/control"],
 
     // Hyprland reports the active workspace; this only draws [01] [02]...
     "hyprland/workspaces": {
@@ -28,6 +28,13 @@
     },
 
     "cpu": { "format": "<span font='Symbols Nerd Font Mono 11'>\uf4bc</span> {usage:02}%", "interval": 5, "tooltip": false },
+    "custom/gpu": {
+        "exec": "~/.config/waybar/gpu.sh",
+        "format": "<span font='Symbols Nerd Font Mono 11'>\udb82\udcae</span> {}%",
+        "interval": 5,
+        "hide-empty-text": true,
+        "tooltip": false
+    },
     "memory": { "format": "<span font='Symbols Nerd Font Mono 11'>\uefc5</span> {percentage:02}%", "interval": 5, "tooltip": false },
 
     "pulseaudio": {
@@ -40,6 +47,12 @@
         "format": "<span font='Symbols Nerd Font Mono 11'>\uf240</span> {capacity}%",
         "format-charging": "<span font='Symbols Nerd Font Mono 11'>\uf0e7</span> {capacity}%",
         "states": { "critical": 15 },
+        "tooltip": false
+    },
+
+    "custom/control": {
+        "format": "<span font='Symbols Nerd Font Mono 11'>\uf0f3</span>",
+        "on-click": "~/.local/bin/control-center toggle",
         "tooltip": false
     },
 

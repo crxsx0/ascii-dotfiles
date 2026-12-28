@@ -1,0 +1,118 @@
+/* Palette and glass: same as the rest of the desktop. 
+ * GTK apps ask Hyprland for the blur themselves, with backdrop-filter. */
+:root {
+  --cc-bg: rgba(8, 8, 8, 0.45);
+  --noti-border-color: rgba(255, 255, 255, 0.3);
+  --noti-bg: 8, 8, 8;
+  --noti-bg-alpha: 0.3;
+  --noti-bg-darker: rgba(8, 8, 8, 0.5);
+  --noti-bg-hover: rgba(255, 255, 255, 0.15);
+  --noti-bg-focus: rgba(255, 255, 255, 0.1);
+  --noti-close-bg: #222222;
+  --noti-close-bg-hover: #e1e1e1;
+  --text-color: #e1e1e1;
+  --text-color-disabled: #8c8c8c;
+  --bg-selected: #e1e1e1;
+  --notification-icon-size: 40px;
+  --border-radius: 0px;
+  --notification-shadow: none;
+  --font-size-body: 13px;
+  --font-size-summary: 13px;
+}
+
+* {
+  font-family: "JetBrains Mono", "Symbols Nerd Font Mono", monospace;
+  font-size: 13px;
+  border-radius: 0;
+  text-shadow: none;
+}
+
+.control-center {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(8, 8, 8, 0) 60%), var(--cc-bg);
+  backdrop-filter: blur(20px);
+}
+
+/* Notifications */
+.notification-row:focus,
+.notification-group:focus {
+  background: transparent;
+}
+
+.notification-row .notification-background {
+  padding: 4px 0;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 8px 12px;
+}
+
+.notification-group.collapsed .notification-row .notification {
+  background-color: rgba(8, 8, 8, 0.3);
+}
+
+.floating-notifications .notification-row .notification-background {
+  padding: 8px 12px 0 0;
+}
+
+.floating-notifications .notification {
+  background: rgba(8, 8, 8, 0.45);
+  backdrop-filter: blur(20px);
+}
+
+.widget-label > label,
+.widget-title > label {
+  font-size: 13px;
+  font-weight: normal;
+  color: #8c8c8c;
+}
+
+/* Toggles: inverted when on */
+.widget-buttons-grid {
+  background: transparent;
+}
+
+.widget-buttons-grid flowboxchild > button,
+.widget-title > button {
+  background: transparent;
+  color: #b4b4b4;
+  border: 1px solid #5a5a5a;
+  box-shadow: none;
+}
+
+.widget-buttons-grid flowboxchild > button {
+  padding: 14px 4px;
+}
+
+.widget-buttons-grid flowboxchild > button:hover,
+.widget-title > button:hover {
+  border-color: #e1e1e1;
+  color: #ffffff;
+}
+
+.widget-buttons-grid flowboxchild > button.toggle:checked,
+.widget-buttons-grid flowboxchild > button.active {
+  background: #e1e1e1;
+  color: #080808;
+}
+
+/* Volume */
+.widget-volume {
+  background: transparent;
+}
+
+.widget-volume trough {
+  min-height: 6px;
+  background: #3a3a3a;
+}
+
+.widget-volume highlight {
+  background: #e1e1e1;
+}
+
+.widget-volume slider {
+  min-width: 10px;
+  min-height: 18px;
+  background: #ffffff;
+  box-shadow: none;
+}

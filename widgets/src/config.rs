@@ -1,4 +1,5 @@
 //! Reads widgets.conf: `key = value` lines; lines starting with # are ignored.
+use ab_glyph::FontVec;
 use std::{collections::HashMap, env, fs, path::PathBuf, time::SystemTime};
 
 const DEFAULTS: &str = include_str!("../widgets.conf");
@@ -34,6 +35,12 @@ impl Config {
 
     pub fn text(&self, key: &str) -> &str {
         self.0.get(key).map_or("", String::as_str)
+    }
+
+    pub fn font(&self, key: &str) -> Result<FontVec, Box<dyn std::error::Error>> {
+        let path = self.text(key);
+        let data = fs::read(path).map_err(|e| format!("can't read {key} {path}: {e}"))?;
+        Ok(FontVec::try_from_vec(data)?)
     }
 
     pub fn number(&self, key: &str, default: f32) -> f32 {

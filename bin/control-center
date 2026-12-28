@@ -1,0 +1,58 @@
+#!/bin/sh
+# Chooses between the two control centers. Only one can own the notifications.
+#
+#   control-center toggle        open or close the current one (Super + N)
+#   control-center use ascii     ours: ascii-control + dunst (experimental)
+#   control-center use swaync    SwayNC (default)
+#   control-center start         start the current one's notification daemon (at login)
+#   control-center power         menu to log out, restart or shut down
+state="${XDG_STATE_HOME:-$HOME/.local/state}/ascii-dotfiles/control-center"
+current=$(cat "$state" 2>/dev/null)
+[ "$current" != ascii ] && command -v swaync >/dev/null && current=swaync || current=ascii
+
+start() {
+    pkill -x ascii-control
+    if [ "$1" = swaync ]; then
+        pkill -x dunst
+        other=dunst daemon=swaync
+    else
+        pkill -x swaync
+        other=swaync daemon=dunst
+    fi
+    # Wait for the old daemon to let go of the notifications
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        pgrep -x "$other" >/dev/null || break
+        sleep 0.1
+    done
+    pgrep -x "$daemon" >/dev/null || setsid -f "$daemon" >/dev/null 2>&1
+}
+
+case $1 in
+    toggle)
+        if [ "$current" = swaync ]; then
+            swaync-client --toggle-panel --skip-wait
+        else
+            pkill -x ascii-control || exec "$HOME/.local/bin/ascii-control"
+        fi
+        ;;
+    use)
+        case $2 in
+            ascii) ;;
+            swaync) command -v swaync >/dev/null || { echo "Install it first: sudo pacman -S swaync" >&2; exit 1; } ;;
+            *) echo "usage: control-center use ascii|swaync" >&2; exit 2 ;;
+        esac
+        mkdir -p "$(dirname "$state")"
+        echo "$2" > "$state"
+        start "$2"
+        echo "Now using $2"
+        ;;
+    start) start "$current" ;;
+    power)
+        case $(printf 'cancel\nlog out\nrestart\nshut down\n' | wofi --dmenu --width 300 --height 200 --prompt 'Power:') in
+            'log out') hyprctl dispatch 'hl.dsp.exit()' ;;
+            restart) systemctl reboot ;;
+            'shut down') systemctl poweroff ;;
+        esac
+        ;;
+    *) echo "Current: $current. Usage: control-center toggle | start | power | use ascii|swaync" ;;
+esac

@@ -14,11 +14,16 @@ files=(
     hypr/lock.png
     waybar/config.jsonc
     waybar/style.css
+    waybar/gpu.sh
     wofi/style.css
     kitty/kitty.conf
     dunst/dunstrc
+    swaync/config.json
+    swaync/style.css
     penguin/penguin.conf
     penguin/penguin.txt
+    penguin/moon.conf
+    penguin/moon.txt
     widgets/widgets.conf
 )
 
@@ -31,7 +36,10 @@ fi
 cargo build --release --locked --manifest-path "$repo/penguin/Cargo.toml"
 cargo build --release --locked --manifest-path "$repo/widgets/Cargo.toml"
 install -Dm755 "$repo/penguin/target/release/penguin" "$HOME/.local/bin/penguin"
-install -Dm755 "$repo/widgets/target/release/widgets" "$HOME/.local/bin/ascii-widgets"
+install -Dm755 "$repo/widgets/target/release/ascii-widgets" "$HOME/.local/bin/ascii-widgets"
+install -Dm755 "$repo/widgets/target/release/ascii-control" "$HOME/.local/bin/ascii-control"
+
+install -Dm755 "$repo/bin/control-center" "$HOME/.local/bin/control-center"
 
 for file in "${files[@]}"; do
     target="$config/$file"

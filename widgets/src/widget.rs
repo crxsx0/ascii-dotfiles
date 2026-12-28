@@ -2,7 +2,7 @@
 //! Sizes are for a 1080px tall screen; `s` scales them to the real one.
 use ab_glyph::FontVec;
 
-use crate::{
+use widgets::{
     canvas::{text_width, Canvas, Glass},
     info::{self, Cpu, Now},
 };

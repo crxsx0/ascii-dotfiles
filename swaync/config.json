@@ -1,0 +1,77 @@
+{
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "positionX": "right",
+  "positionY": "top",
+  "layer": "overlay",
+  "control-center-layer": "overlay",
+  "layer-shell": true,
+  "layer-shell-cover-screen": true,
+  "cssPriority": "user",
+  "control-center-margin-top": 12,
+  "control-center-margin-right": 12,
+  "control-center-margin-bottom": 12,
+  "control-center-width": 420,
+  "fit-to-screen": false,
+  "control-center-height": 760,
+  "notification-window-width": 380,
+  "timeout": 6,
+  "timeout-low": 4,
+  "timeout-critical": 0,
+  "transition-time": 100,
+  "text-empty": "nothing new",
+  "widgets": ["label", "buttons-grid", "volume", "mpris", "title", "notifications", "buttons-grid#power"],
+  "widget-config": {
+    "label": { "text": "[ control center ]", "max-lines": 1 },
+    "title": { "text": "[ notifications ]", "clear-all-button": true, "button-text": "[clear]" },
+    "volume": { "label": "vol", "show-per-app": false },
+    "mpris": { "autohide": true },
+    "buttons-grid": {
+      "buttons-per-row": 3,
+      "actions": [
+        {
+          "label": "\uf1eb  wifi",
+          "type": "toggle",
+          "command": "sh -c 'nmcli radio wifi | grep -q enabled && nmcli radio wifi off || nmcli radio wifi on'",
+          "update-command": "sh -c 'nmcli radio wifi | grep -q enabled && echo true || echo false'"
+        },
+        {
+          "label": "\uf1f6  silent",
+          "type": "toggle",
+          "command": "swaync-client --toggle-dnd --skip-wait",
+          "update-command": "swaync-client --get-dnd --skip-wait"
+        },
+        {
+          "label": "\uf186  night",
+          "type": "toggle",
+          "command": "sh -c 'hyprctl hyprsunset identity get | grep -q true && hyprctl hyprsunset temperature 4500 || hyprctl hyprsunset identity'",
+          "update-command": "sh -c 'hyprctl hyprsunset identity get | grep -q false && echo true || echo false'"
+        },
+        {
+          "label": "\uf028  sound",
+          "type": "toggle",
+          "command": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+          "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo false || echo true'"
+        },
+        {
+          "label": "\uf130  mic",
+          "type": "toggle",
+          "command": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+          "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo false || echo true'"
+        },
+        {
+          "label": "\uf0f4  awake",
+          "type": "toggle",
+          "command": "sh -c 'pkill -x hypridle || setsid -f hypridle'",
+          "update-command": "sh -c 'pgrep -x hypridle >/dev/null && echo false || echo true'"
+        }
+      ]
+    },
+    "buttons-grid#power": {
+      "buttons-per-row": 2,
+      "actions": [
+        { "label": "[lock]", "command": "sh -c 'swaync-client --close-panel --skip-wait; sleep 0.3; pidof hyprlock || setsid -f hyprlock'" },
+        { "label": "[power]", "command": "sh -c 'swaync-client --close-panel --skip-wait; sleep 0.3; ~/.local/bin/control-center power'" }
+      ]
+    }
+  }
+}

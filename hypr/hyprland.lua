@@ -57,7 +57,9 @@ local menu        = "wofi --show drun --prompt 'Buscar app:'"
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("~/.local/bin/penguin")
+    hl.exec_cmd("~/.local/bin/penguin moon")
     hl.exec_cmd("~/.local/bin/ascii-widgets")
+    hl.exec_cmd("~/.local/bin/control-center start")
     hl.exec_cmd("command -v hypridle >/dev/null 2>&1 && exec hypridle") -- locks the screen when idle
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1") -- password prompts for GUI apps
     hl.exec_cmd("command -v waybar >/dev/null 2>&1 && exec waybar")
@@ -295,6 +297,7 @@ hl.bind(mainMod .. " + D", hl.dsp.exec_cmd([[
         hyprctl dispatch 'hl.dsp.focus({ workspace = "empty" })'
     fi
 ]]))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.local/bin/control-center toggle")) -- control center
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
@@ -386,7 +389,7 @@ hl.window_rule({
 -- Glass notifications and widgets
 hl.layer_rule({
     name  = "glass-layers",
-    match = { namespace = "^(notifications|widget-.*)$" },
+    match = { namespace = "^(notifications|widget-.*|control-center|swaync-.*)$" },
     blur  = true,
     ignore_alpha = 0.02, -- keep low, or very clear glass loses its blur
 })
