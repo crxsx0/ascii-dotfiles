@@ -15,7 +15,7 @@ animated penguin made of characters.
 | `profiles/` | What changes between `lite`, `balanced` and `glass` |
 | `overview/` | Settings for the workspace overview (`Super + Tab`), based on [quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview). Only runs while open |
 | `sddm/` | Matching login screen (optional) |
-| `waybar/` | Bar with `[01] [02]` workspaces, clock, and CPU, GPU, RAM, volume, battery and network icons |
+| `waybar/` | Bar with the workspaces in use (`[+]` or `Super + W` opens another), clock, and CPU, GPU, RAM, volume, battery and network icons |
 | `vicinae/` | App launcher in `balanced` and `glass` (`Super + R`): settings and colors |
 | `fuzzel/` | Menus, and app launcher in `lite` or without Vicinae |
 | `kde/` | Gray colors for Dolphin and other KDE apps |

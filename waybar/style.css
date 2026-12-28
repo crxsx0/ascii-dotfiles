@@ -41,6 +41,16 @@ window#waybar {
     background: @light;
 }
 
+#custom-new-workspace {
+    padding: 0 6px;
+    color: #8c8c8c;
+}
+
+#custom-new-workspace:hover {
+    color: @light;
+    background: @surface;
+}
+
 #clock {
     color: @light;
     font-weight: bold;

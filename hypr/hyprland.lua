@@ -328,6 +328,9 @@ hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
+-- They appear when used and go away when left empty; W opens the next free one
+hl.bind(mainMod .. " + W",         hl.dsp.focus({ workspace = "empty" }))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.window.move({ workspace = "empty" }))
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
     hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))

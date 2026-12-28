@@ -24,6 +24,11 @@ window#waybar {
     color: #8c8c8c;
 }
 
+#custom-new-workspace {
+    margin: 5px 1px;
+    border-radius: 11px;
+}
+
 #custom-control {
     margin: 5px 0;
     border-radius: 11px;

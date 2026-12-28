@@ -29,7 +29,7 @@
     "rows": 2,
     "columns": 3,
     "scale": 0.29,
-    "hideEmptyRows": false,
+    "hideEmptyRows": true,
     "showSpecialWorkspaces": false,
     "previewMode": "live",
     "emptyWorkspaceWallpaper": "../../wallpaper.png",

@@ -6,7 +6,7 @@
     // Height and margins depend on the profile
     "include": ["~/.config/ascii-profile/waybar.jsonc"],
 
-    "modules-left": ["hyprland/workspaces"],
+    "modules-left": ["hyprland/workspaces", "custom/new-workspace"],
     "modules-center": ["clock"],
     // battery only shows up on laptops
     "modules-right": ["cpu", "custom/gpu", "memory", "pulseaudio", "battery", "network", "custom/control"],
@@ -18,8 +18,15 @@
             "1": "01", "2": "02", "3": "03", "4": "04", "5": "05",
             "6": "06", "7": "07", "8": "08", "9": "09", "10": "10"
         },
-        "persistent-workspaces": { "*": [1, 2, 3, 4, 5] },
+        // Only the ones in use show up. To always see some: "persistent-workspaces": { "*": [1, 2, 3] },
         "on-click": "activate"
+    },
+
+    // Same as Super + W
+    "custom/new-workspace": {
+        "format": "[+]",
+        "tooltip": false,
+        "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"empty\" })'"
     },
 
     "clock": {
