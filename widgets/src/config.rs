@@ -1,5 +1,6 @@
 //! Reads widgets.conf: `key = value` lines; lines starting with # are ignored.
 //! Then the `widgets.key = value` lines of the current profile, which win.
+//! Widgets turned off in ascii-setup (`clock=no` in ascii-settings) stay hidden.
 use ab_glyph::FontVec;
 use std::{collections::HashMap, env, fs, path::PathBuf, time::SystemTime};
 
@@ -16,11 +17,12 @@ fn path(file: &str) -> PathBuf {
 
 const SETTINGS: &str = "widgets/widgets.conf";
 const PROFILE: &str = "ascii-profile/desktop.conf";
+const CHOICES: &str = "ascii-settings";
 
 /// Modification times, used to detect edits. None if the settings can't be read.
-pub fn modified() -> Option<(SystemTime, Option<SystemTime>)> {
+pub fn modified() -> Option<(SystemTime, [Option<SystemTime>; 2])> {
     let time = |file| fs::metadata(path(file)).and_then(|m| m.modified()).ok();
-    Some((time(SETTINGS)?, time(PROFILE)))
+    Some((time(SETTINGS)?, [time(PROFILE), time(CHOICES)]))
 }
 
 impl Config {
@@ -35,6 +37,12 @@ impl Config {
             }
             if let Some((key, value)) = line.split_once('=') {
                 values.insert(key.trim().to_string(), value.trim().to_string());
+            }
+        }
+        let choices = fs::read_to_string(path(CHOICES)).unwrap_or_default();
+        for line in choices.lines() {
+            if let Some(widget) = line.trim().strip_suffix("=no") {
+                values.insert(widget.to_string(), "off".to_string());
             }
         }
         Config(values)

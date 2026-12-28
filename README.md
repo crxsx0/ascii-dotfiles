@@ -11,7 +11,7 @@ animated penguin made of characters.
 | `kitty/` | Terminal with a frosted glass background |
 | `swaync/` | Notifications and control center (`Super + N`) |
 | `dunst/` | Glass notifications for the experimental control center |
-| `bin/` | `control-center`: opens the panel and switches between the two. `overview`: opens the workspace overview. `ascii-profile`: switches profiles |
+| `bin/` | `control-center`: opens the panel and switches between the two. `overview`: opens the workspace overview. `ascii-profile`: switches profiles. `ascii-setup`: the setup panel |
 | `profiles/` | What changes between `lite`, `balanced` and `glass` |
 | `overview/` | Settings for the workspace overview (`Super + Tab`), based on [quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview). Only runs while open |
 | `sddm/` | Matching login screen (optional) |
@@ -39,11 +39,10 @@ The installer picks one from your RAM, CPU and GPU; `ascii-profile auto` does it
 | Notifications | dunst and `ascii-control` | SwayNC | SwayNC |
 | Launcher | fuzzel | Vicinae | Vicinae |
 
-Vicinae is optional and comes from the AUR (`yay -S vicinae-bin`); without it, fuzzel opens
-instead. Telemetry, update checks and favicon downloads are off, and its
+Vicinae is optional; without it, fuzzel opens instead. Telemetry, update checks and favicon downloads are off, and its
 clipboard history is erased at every start. It stays in memory, and one of its parts can read the
-keyboard to expand snippets (`input_server` turns it off). To use fuzzel everywhere, set
-`launcher=fuzzel` in the `session` file of each profile.
+keyboard to expand snippets (off unless you
+choose "text snippets").
 
 To change one, edit its files in `profiles/` and select it again. To add your own,
 copy a folder and run `ascii-profile` with its name.
@@ -53,25 +52,30 @@ copy a folder and run `ascii-profile` with its name.
 Needs Arch Linux and Hyprland 0.55 or newer (Lua config).
 
 ```bash
-sudo pacman -S --needed hyprland kitty fuzzel waybar ttf-jetbrains-mono \
-    pipewire-pulse wireplumber rust \
-    hyprlock hypridle swaync dunst quickshell dolphin breeze-icons polkit-kde-agent noto-fonts-emoji ttf-nerd-fonts-symbols-mono
+sudo pacman -S --needed git
 git clone https://github.com/crxsx0/ascii-dotfiles.git ~/ascii-dotfiles
 ~/ascii-dotfiles/install.sh
 ```
 
-The installer links the files into `~/.config`, so editing the repo edits the
-desktop. Anything already there is moved to `~/.config/ascii-backup`.
-
-Optional: Claude, Codex and other AI quotas in the bar, with
-[waybar-ascii-quota](https://github.com/crxsx0/waybar-ascii-quota) (needs Python 3.11+).
-Without it, the bar just leaves it out.
+A panel opens in the terminal to choose the profile, launcher, notifications, widgets and
+optional parts. It lists what is missing, and nothing changes until you press Enter.
+Open it again at any time with:
 
 ```bash
-~/ascii-dotfiles/install.sh --quota
+ascii-setup
 ```
 
-For the login screen (needs SDDM with Qt 6):
+Choices are saved in `~/.config/ascii-settings`, not in the repo, and win over the profile.
+To install without questions, use `install.sh --no-panel`; packages are then up to you
+(`install.sh --missing` lists them).
+
+The files are linked into `~/.config`, so editing the repo edits the desktop. Anything
+already there is moved to `~/.config/ascii-backup`.
+
+AI quotas come from [waybar-ascii-quota](https://github.com/crxsx0/waybar-ascii-quota).
+Vicinae comes from the AUR and needs `yay` or `paru`.
+
+The login screen (needs SDDM with Qt 6) is in the panel, or:
 
 ```bash
 sudo ~/ascii-dotfiles/sddm/install.sh

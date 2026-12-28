@@ -12,6 +12,12 @@ bin="$HOME/.local/bin"
 # The repo: next to this file when run from there, or where the installed links point
 repo=$(dirname "$(dirname "$(readlink -f "$0")")")
 [ -d "$repo/profiles" ] || repo=$(dirname "$(dirname "$(readlink -f "$config/hypr/hyprland.lua")")")
+settings="$config/ascii-settings" # choices from ascii-setup, which win over the profile
+load() {
+    moon=no panel=swaync launcher=fuzzel
+    . "$link/session"
+    if [ -r "$settings" ]; then . "$settings"; fi
+}
 current() { basename "$(readlink -f "$link")"; }
 
 # Rough guess from RAM, CPU threads and kind of GPU
@@ -39,8 +45,7 @@ detect() {
 }
 
 start() {
-    moon=no panel=swaync launcher=fuzzel
-    . "$link/session"
+    load
     pkill -x penguin
     pkill -x ascii-widgets
     sleep 0.2
@@ -58,7 +63,7 @@ start() {
 use() {
     [ -d "$repo/profiles/$1" ] || { echo "No such profile: $1" >&2; exit 2; }
     ln -sfn "$repo/profiles/$1" "$link"
-    . "$link/session"
+    load
     # shellcheck disable=SC2154
     "$bin/control-center" use "$panel" >/dev/null
     hyprctl reload >/dev/null
@@ -88,7 +93,12 @@ case $1 in
         [ -n "$name" ] && use "$name"
         ;;
     auto) use "$(detect)" ;;
-    link) ln -sfn "$repo/profiles/$2" "$link" ;; # used by install.sh
+    link) # used by install.sh: choose it without starting anything
+        ln -sfn "$repo/profiles/$2" "$link"
+        load
+        state="${XDG_STATE_HOME:-$HOME/.local/state}/ascii-dotfiles"
+        mkdir -p "$state" && echo "$panel" > "$state/control-center"
+        ;;
     current) current ;;
     detect) detect ;;
     start) start ;;

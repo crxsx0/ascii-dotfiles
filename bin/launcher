@@ -1,7 +1,9 @@
 #!/bin/sh
 # App launcher (Super + R): opens or closes the one chosen in the profile's session file
 launcher=fuzzel
-. "${XDG_CONFIG_HOME:-$HOME/.config}/ascii-profile/session"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+. "$config/ascii-profile/session"
+if [ -r "$config/ascii-settings" ]; then . "$config/ascii-settings"; fi
 
 if [ "$launcher" = vicinae ] && command -v vicinae >/dev/null; then
     vicinae ping >/dev/null 2>&1 && exec vicinae toggle

@@ -35,9 +35,9 @@
         "tooltip": false
     },
 
-    // Optional, hidden when not installed: AI subscription quotas (./install.sh --quota)
+    // Optional, hidden unless chosen in ascii-setup: AI subscription quotas
     "custom/quota": {
-        "exec-if": "[ -x ~/.local/bin/ascii-quota ]",
+        "exec-if": "[ -x ~/.local/bin/ascii-quota ] && ! grep -qx quota=no ~/.config/ascii-settings",
         "exec": "~/.local/bin/ascii-quota waybar",
         "return-type": "json",
         "interval": 60,

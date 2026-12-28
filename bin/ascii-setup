@@ -1,0 +1,169 @@
+#!/usr/bin/env bash
+# Setup panel in the terminal: profile, launcher, widgets and optional parts.
+#
+#   ascii-setup           choose, then install what is missing and apply it
+#   ascii-setup --panel   only choose and save (used by install.sh)
+#
+# Choices are saved in ~/.config/ascii-settings, outside the repo. What follows the
+# profile is not written there.
+set -uo pipefail
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+settings="$config/ascii-settings"
+# The repo: next to this file when run from there, or where the installed links point
+repo=$(dirname "$(dirname "$(readlink -f "$0")")")
+[[ -d "$repo/profiles" ]] || repo=$(dirname "$(dirname "$(readlink -f "$config/hypr/hyprland.lua")")")
+
+case ${1:-} in
+    --panel) ;;
+    '') exec "$repo/install.sh" ;;
+    *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac
+[[ -t 0 && -t 1 ]] || { echo "ascii-setup needs a terminal" >&2; exit 2; }
+
+# --- Current choices ---
+has() { command -v "$1" >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/$1" ]]; }
+best=$("$repo/bin/ascii-profile" detect)
+profiles=(lite balanced glass)
+
+moon='' panel='' launcher='' clock='' calendar='' system='' quota='' keyboard=''
+if [[ -r "$settings" ]]; then
+    . "$settings"
+else
+    has vicinae || launcher=fuzzel # bigger and from the AUR: only if you ask for it
+fi
+has ascii-quota && quota=${quota:-yes}
+declare -A value=(
+    [profile]=$best
+    [launcher]=${launcher:-auto} [panel]=${panel:-auto} [moon]=${moon:-auto}
+    [clock]=${clock:-yes} [calendar]=${calendar:-yes} [system]=${system:-yes}
+    [quota]=${quota:-no} [keyboard]=${keyboard:-no} [login]=no
+)
+[[ -e "$config/ascii-profile/session" ]] && value[profile]=$(basename "$(readlink -f "$config/ascii-profile")")
+[[ " ${profiles[*]} " == *" ${value[profile]} "* ]] || profiles+=("${value[profile]}") # your own
+
+# --- Rows: key, label, options, help. An empty key is a section title ---
+keys=() labels=() options=() helps=()
+row() { keys+=("$1") labels+=("$2") options+=("${3:-}") helps+=("${4:-}"); }
+row '' desktop
+row profile profile "${profiles[*]}" "lite: old PCs. balanced: integrated graphics. glass: dedicated GPU"
+row launcher launcher "auto vicinae fuzzel" "vicinae: files, clipboard, 160 MB always open. fuzzel: apps only, light"
+row panel notifications "auto swaync ascii" "swaync: complete. ascii: ours, lighter and experimental"
+row '' widgets
+row clock clock "yes no" "Time and date"
+row calendar calendar "yes no" "Current month"
+row system system "yes no" "CPU, RAM, disk and uptime"
+row moon moon "auto yes no" "Animated moon behind the widgets"
+row '' extras
+row quota "AI quotas" "yes no" "Claude and Codex usage in the bar (waybar-ascii-quota)"
+row keyboard "text snippets" "yes no" "Only Vicinae. To expand them, it can read everything you type"
+if command -v sddm >/dev/null && [[ ! -d /usr/share/sddm/themes/ascii ]]; then
+    row login "login screen" "yes no" "Penguin theme for SDDM, for every user. Asks for your password"
+fi
+row apply "[ apply ]" '' "Save, install what is missing and apply"
+
+# What a row on `auto` means in the chosen profile
+from_profile() (
+    moon=no panel=swaync launcher=fuzzel
+    . "$repo/profiles/${value[profile]}/session"
+    echo "${!1}"
+)
+
+missing() {
+    [[ ${value[launcher]} == auto ]] && launcher=$(from_profile launcher) || launcher=${value[launcher]}
+    LAUNCHER=$launcher QUOTA=${value[quota]} "$repo/install.sh" --missing | tr '\n' ' '
+}
+
+# --- Drawing ---
+dim=$'\e[38;5;245m' mid=$'\e[38;5;250m' light=$'\e[1;38;5;255m' invert=$'\e[38;5;232;48;5;254m' reset=$'\e[0m'
+current=1 to_install=$(missing)
+
+draw() {
+    local i key shown out=$'\e[H' columns
+    columns=$(tput cols)
+    line() { out+="  $1$reset"$'\e[K\n'; }
+    line "$light[ ascii-dotfiles ]$dim setup"
+    line ''
+    for i in "${!keys[@]}"; do
+        key=${keys[i]}
+        if [[ -z $key ]]; then line "$dim${labels[i]}"; continue; fi
+        if [[ $key == apply ]]; then
+            line ''
+            [[ $i == "$current" ]] && line "$invert${labels[i]}" || line "$mid${labels[i]}"
+            continue
+        fi
+        case ${options[i]}:${value[$key]} in
+            'yes no:yes') shown='[x]' ;;
+            'yes no:no') shown='[ ]' ;;
+            *:auto) shown="< $(from_profile "$key") >  same as profile" ;;
+            *) shown="< ${value[$key]} >" ;;
+        esac
+        [[ $key == profile && ${value[profile]} == "$best" ]] && shown+="  suggested for this PC"
+        if [[ $i == "$current" ]]; then
+            line "$light> $(printf '%-15s' "${labels[i]}") $shown"
+        else
+            line "$mid  $(printf '%-15s' "${labels[i]}") $shown"
+        fi
+    done
+    line ''
+    line "$mid${helps[current]:0:columns-4}"
+    shown="to install: ${to_install:-nothing}"
+    line "$dim${shown:0:columns-4}"
+    line "${dim}up/down move  left/right change  enter apply  q quit"
+    printf '%s\e[J' "${out%$'\n'}"
+}
+
+move() {
+    local next=$current
+    while next=$((next + $1)); ((next >= 0 && next < ${#keys[@]})); do
+        [[ -n ${keys[next]} ]] && { current=$next; return; }
+    done
+}
+
+change() {
+    local key=${keys[current]} list i
+    read -ra list <<<"${options[current]}"
+    ((${#list[@]})) || return
+    for i in "${!list[@]}"; do
+        [[ ${list[i]} == "${value[$key]}" ]] && break
+    done
+    value[$key]=${list[(i + $1 + ${#list[@]}) % ${#list[@]}]}
+    [[ $key == profile || $key == launcher || $key == quota ]] && to_install=$(missing)
+}
+
+save() {
+    mkdir -p "$config"
+    {
+        echo "# Choices for this machine, written by ascii-setup. They win over the profile"
+        for key in launcher panel moon clock calendar system quota keyboard; do
+            [[ ${value[$key]} == auto ]] || echo "$key=${value[$key]}"
+        done
+    } >"$settings.new" && mv "$settings.new" "$settings" || return
+    "$repo/bin/ascii-profile" link "${value[profile]}"
+}
+
+restore() { printf '\e[?25h\e[?1049l'; }
+trap restore EXIT
+trap 'exit 1' INT TERM
+trap draw WINCH
+printf '\e[?1049h\e[?25l'
+while draw; do
+    IFS= read -rsn1 key || { [[ $? -gt 128 ]] && continue; exit 1; }
+    if [[ $key == $'\e' ]]; then
+        rest=''
+        IFS= read -rsn2 -t 0.05 rest
+        key+=$rest
+    fi
+    case $key in
+        $'\e[A' | $'\eOA' | k) move -1 ;;
+        $'\e[B' | $'\eOB' | j) move 1 ;;
+        $'\e[C' | $'\eOC' | l | ' ') change 1 ;;
+        $'\e[D' | $'\eOD' | h) change -1 ;;
+        '') break ;;
+        q | $'\e') exit 1 ;;
+    esac
+done
+save || exit 1
+# install.sh does this one, which is not a setting but a one-time step
+[[ ${value[login]} == yes ]] && exit 10
+exit 0
