@@ -40,7 +40,8 @@ The installer picks one from your RAM, CPU and GPU; `ascii-profile auto` does it
 | Launcher | fuzzel | Vicinae | Vicinae |
 
 Vicinae is optional and comes from the AUR (`yay -S vicinae-bin`); without it, fuzzel opens
-instead. It stays in memory, keeps a clipboard history, and one of its parts can read the
+instead. Telemetry, update checks and favicon downloads are off, and its
+clipboard history is erased at every start. It stays in memory, and one of its parts can read the
 keyboard to expand snippets (`input_server` turns it off). To use fuzzel everywhere, set
 `launcher=fuzzel` in the `session` file of each profile.
 

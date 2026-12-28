@@ -2,7 +2,14 @@
 // change in its settings window goes to ~/.config/vicinae/settings.json and wins over this.
 // See every option with: vicinae config default
 {
+	// Privacy: nothing is sent or asked to the internet on its own
 	"telemetry": { "system_info": false },
+	"updates": { "show_notice": false },
+	"favicon_service": "none",
+	// Clipboard history lasts until you log out, and skips what password managers mark
+	"providers": {
+		"clipboard": { "preferences": { "eraseOnStartup": true, "ignorePasswords": true } }
+	},
 	"tray": { "enabled": false },
 	"pop_to_root_on_close": true,
 	"font": { "normal": { "family": "JetBrains Mono" } },
