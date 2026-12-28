@@ -16,7 +16,8 @@ animated penguin made of characters.
 | `overview/` | Settings for the workspace overview (`Super + Tab`), based on [quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview). Only runs while open |
 | `sddm/` | Matching login screen (optional) |
 | `waybar/` | Bar with `[01] [02]` workspaces, clock, and CPU, GPU, RAM, volume, battery and network icons |
-| `fuzzel/` | App launcher (`Super + R`) and menus |
+| `vicinae/` | App launcher in `balanced` and `glass` (`Super + R`): settings and colors |
+| `fuzzel/` | Menus, and app launcher in `lite` or without Vicinae |
 | `kde/` | Gray colors for Dolphin and other KDE apps |
 | `penguin/` | The animated penguin, written in Rust (about 8 MB of RAM) |
 | `widgets/` | Glass clock, calendar and system widgets, in Rust (about 5 MB of RAM). Also an experimental control center (about 10 MB, only while open): try it with `control-center use ascii`, go back with `control-center use swaync` |
@@ -36,6 +37,12 @@ The installer picks one from your RAM, CPU and GPU; `ascii-profile auto` does it
 | Penguin | 4 fps | 12 fps | 15 fps |
 | Moon | Off | On | On |
 | Notifications | dunst and `ascii-control` | SwayNC | SwayNC |
+| Launcher | fuzzel | Vicinae | Vicinae |
+
+Vicinae is optional and comes from the AUR (`yay -S vicinae-bin`); without it, fuzzel opens
+instead. It stays in memory, keeps a clipboard history, and one of its parts can read the
+keyboard to expand snippets (`input_server` turns it off). To use fuzzel everywhere, set
+`launcher=fuzzel` in the `session` file of each profile.
 
 To change one, edit its files in `profiles/` and select it again. To add your own,
 copy a folder and run `ascii-profile` with its name.

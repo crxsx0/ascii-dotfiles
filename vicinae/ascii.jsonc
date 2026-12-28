@@ -1,0 +1,13 @@
+// Launcher in balanced and glass (Super + R). Vicinae only reads this file: what you
+// change in its settings window goes to ~/.config/vicinae/settings.json and wins over this.
+// See every option with: vicinae config default
+{
+	"telemetry": { "system_info": false },
+	"tray": { "enabled": false },
+	"pop_to_root_on_close": true,
+	"font": { "normal": { "family": "JetBrains Mono" } },
+	"theme": {
+		"light": { "name": "ascii", "icon_theme": "breeze-dark" },
+		"dark": { "name": "ascii", "icon_theme": "breeze-dark" }
+	}
+}

@@ -17,6 +17,7 @@ files=(
     waybar/style.css
     waybar/gpu.sh
     fuzzel/fuzzel.ini
+    vicinae/ascii.jsonc
     kitty/kitty.conf
     dunst/dunstrc
     swaync/config.json
@@ -41,6 +42,7 @@ install -Dm755 "$repo/widgets/target/release/ascii-widgets" "$HOME/.local/bin/as
 install -Dm755 "$repo/widgets/target/release/ascii-control" "$HOME/.local/bin/ascii-control"
 
 install -Dm755 "$repo/bin/control-center" "$HOME/.local/bin/control-center"
+install -Dm755 "$repo/bin/launcher" "$HOME/.local/bin/launcher"
 install -Dm755 "$repo/bin/overview" "$HOME/.local/bin/overview"
 install -Dm755 "$repo/bin/ascii-profile" "$HOME/.local/bin/ascii-profile"
 
@@ -59,6 +61,14 @@ mkdir -p "$config/dunst/dunstrc.d"
 ln -sfn "$config/ascii-profile/dunst.conf" "$config/dunst/dunstrc.d/50-profile.conf"
 ln -sfn "$repo/overview/wallpaper.png" "$overview/wallpaper.png"
 ln -sfn "$repo/overview/colors.qml" "$overview/common/Appearance.colors.qml"
+
+# Vicinae writes to settings.json, so that one is not linked: it only imports ours
+themes="${XDG_DATA_HOME:-$HOME/.local/share}/vicinae/themes"
+mkdir -p "$config/vicinae" "$themes"
+ln -sfn "$repo/vicinae/ascii.toml" "$themes/ascii.toml"
+ln -sfn "$config/ascii-profile/vicinae.jsonc" "$config/vicinae/profile.jsonc"
+[[ -e "$config/vicinae/settings.json" ]] ||
+    printf '{\n\t"imports": ["ascii.jsonc", "profile.jsonc"]\n}\n' >"$config/vicinae/settings.json"
 
 # Gray theme for KDE apps. Only these keys change; the rest of kdeglobals stays
 if command -v kwriteconfig6 >/dev/null; then

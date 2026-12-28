@@ -1,0 +1,8 @@
+{
+	"launcher_window": {
+		"opacity": 0.5,
+		"material": "blur",
+		"rounding": 18,
+		"client_side_decorations": { "shadow_size": 12 }
+	}
+}

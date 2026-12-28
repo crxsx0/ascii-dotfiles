@@ -44,7 +44,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "kitty"
 local fileManager = "dolphin"
-local menu        = "pkill -x fuzzel || fuzzel" -- press again to close
+local menu        = "~/.local/bin/launcher" -- press again to close
 
 
 -------------------

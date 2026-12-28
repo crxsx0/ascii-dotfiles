@@ -1,0 +1,73 @@
+# Grays of the desktop for Vicinae
+[meta]
+name = "Ascii"
+description = "Grayscale"
+variant = "dark"
+inherits = "vicinae-dark"
+
+[colors.core]
+accent = "#e1e1e1"
+accent_foreground = "#080808"
+background = "#080808"
+foreground = "#e1e1e1"
+secondary_background = "#111111"
+border = "#5a5a5a"
+
+[colors.main_window]
+border = "#6e6e6e"
+
+[colors.settings_window]
+border = "#5a5a5a"
+
+[colors.accents]
+blue = "#b4b4b4"
+green = "#c8c8c8"
+magenta = "#a0a0a0"
+orange = "#bebebe"
+red = "#8c8c8c"
+yellow = "#d2d2d2"
+cyan = "#aaaaaa"
+purple = "#969696"
+
+[colors.text]
+muted = "#8c8c8c"
+danger = "#d99a9a"
+success = "#c8c8c8"
+placeholder = "#8c8c8c"
+selection = { background = "#e1e1e1", foreground = "#080808" }
+
+[colors.text.links]
+default = "#cdcdcd"
+visited = "#aaaaaa"
+
+[colors.input]
+border = "#3a3a3a"
+border_focus = "#e1e1e1"
+border_error = "#d99a9a"
+
+[colors.button.primary]
+background = "#222222"
+foreground = "#e1e1e1"
+hover = { background = "#2c2c2c" }
+
+[colors.list.item.hover]
+foreground = "#e1e1e1"
+secondary_foreground = "#b4b4b4"
+
+[colors.list.item.selection]
+background = "#e1e1e1"
+foreground = "#080808"
+secondary_background = "#cdcdcd"
+secondary_foreground = "#3a3a3a"
+
+[colors.grid.item]
+background = "#161616"
+hover = { outline = "#8c8c8c" }
+selection = { outline = "#e1e1e1" }
+
+[colors.scrollbars]
+background = "#5a5a5a"
+
+[colors.loading]
+bar = "#e1e1e1"
+spinner = "#e1e1e1"

@@ -39,7 +39,7 @@ detect() {
 }
 
 start() {
-    moon=no panel=swaync
+    moon=no panel=swaync launcher=fuzzel
     . "$link/session"
     pkill -x penguin
     pkill -x ascii-widgets
@@ -48,6 +48,11 @@ start() {
     [ "$moon" = yes ] && setsid -f "$bin/penguin" moon >/dev/null 2>&1
     setsid -f "$bin/ascii-widgets" >/dev/null 2>&1
     "$bin/control-center" start
+    if [ "$launcher" = vicinae ] && command -v vicinae >/dev/null; then
+        setsid -f vicinae server --replace >/dev/null 2>&1
+    else
+        pkill -x vicinae-server
+    fi
 }
 
 use() {
