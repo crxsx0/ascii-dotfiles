@@ -1,0 +1,30 @@
+/* Rounded glass */
+:root {
+  --cc-bg: rgba(8, 8, 8, 0.3);
+  --border-radius: 14px;
+}
+
+.control-center {
+  border-radius: 22px;
+}
+
+.notification-row .notification-background .notification,
+.notification-row .notification-background .notification .notification-default-action,
+.widget-buttons-grid flowboxchild > button,
+.widget-title > button {
+  border-radius: 14px;
+}
+
+.floating-notifications .notification {
+  background: rgba(8, 8, 8, 0.3);
+}
+
+.widget-volume trough,
+.widget-volume highlight {
+  border-radius: 3px;
+}
+
+.widget-volume slider {
+  min-width: 18px;
+  border-radius: 9px;
+}

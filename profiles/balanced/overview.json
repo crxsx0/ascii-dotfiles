@@ -1,11 +1,29 @@
 {
   "appearance": {
     "colorSource": "matugen",
-    "rounding": { "unsharpen": 0, "verysmall": 0, "small": 0, "normal": 0, "large": 0, "screenRounding": 0, "windowRounding": 0 },
-    "font": {
-      "family": { "main": "JetBrains Mono", "title": "JetBrains Mono", "expressive": "JetBrains Mono" }
+    "rounding": {
+      "unsharpen": 0,
+      "verysmall": 0,
+      "small": 0,
+      "normal": 0,
+      "large": 0,
+      "screenRounding": 0,
+      "windowRounding": 0
     },
-    "animation": { "duration": { "elementMove": 200, "elementMoveEnter": 150, "elementMoveFast": 100 } }
+    "font": {
+      "family": {
+        "main": "JetBrains Mono",
+        "title": "JetBrains Mono",
+        "expressive": "JetBrains Mono"
+      }
+    },
+    "animation": {
+      "duration": {
+        "elementMove": 200,
+        "elementMoveEnter": 150,
+        "elementMoveFast": 100
+      }
+    }
   },
   "overview": {
     "rows": 2,
@@ -27,6 +45,10 @@
     "workspaceSpacing": 16,
     "backgroundPadding": 20
   },
-  "position": { "topMargin": 170 },
-  "windowPreview": { "showIcons": false }
+  "position": {
+    "topMargin": 170
+  },
+  "windowPreview": {
+    "showIcons": false
+  }
 }

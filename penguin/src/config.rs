@@ -1,4 +1,5 @@
 //! Reads <figure>.conf: `key = value` lines; lines starting with # are ignored.
+//! Then the `<figure>.key = value` lines of the current profile, which win.
 use std::{collections::HashMap, env, fs, path::PathBuf, str::FromStr, time::SystemTime};
 
 pub struct Config(HashMap<String, String>);
@@ -10,25 +11,35 @@ pub fn figure() -> String {
 
 /// Path of the current figure's file with this extension.
 pub fn file(extension: &str) -> PathBuf {
+    folder().join("penguin").join(format!("{}.{extension}", figure()))
+}
+
+fn profile() -> PathBuf {
+    folder().join("ascii-profile/desktop.conf")
+}
+
+/// ~/.config
+fn folder() -> PathBuf {
     env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env::var_os("HOME").unwrap_or_default()).join(".config"))
-        .join("penguin")
-        .join(format!("{}.{extension}", figure()))
 }
 
-/// Modification times, used to detect edits. None if a file can't be read.
-pub fn modified() -> Option<(SystemTime, SystemTime)> {
-    let time = |extension: &str| fs::metadata(file(extension)).and_then(|m| m.modified()).ok();
-    Some((time("conf")?, time("txt")?))
+/// Modification times, used to detect edits. None if the figure can't be read.
+pub fn modified() -> Option<(SystemTime, SystemTime, Option<SystemTime>)> {
+    let time = |path: PathBuf| fs::metadata(path).and_then(|m| m.modified()).ok();
+    Some((time(file("conf"))?, time(file("txt"))?, time(profile())))
 }
 
 impl Config {
     pub fn load() -> Self {
         let text = fs::read_to_string(file("conf"))
             .unwrap_or_else(|_| include_str!("../penguin.conf").into());
+        let profile = fs::read_to_string(profile()).unwrap_or_default();
+        let prefix = format!("{}.", figure());
         Config(
             text.lines()
+                .chain(profile.lines().filter_map(|l| l.strip_prefix(&prefix)))
                 .filter(|l| !l.trim_start().starts_with('#'))
                 .filter_map(|l| l.split_once('='))
                 .map(|(k, v)| (k.trim().into(), v.trim().into()))

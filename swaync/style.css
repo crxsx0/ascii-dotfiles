@@ -116,3 +116,6 @@
   background: #ffffff;
   box-shadow: none;
 }
+
+/* The profile goes last so it wins */
+@import url("../ascii-profile/swaync.css");

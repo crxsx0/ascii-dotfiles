@@ -17,6 +17,13 @@
 -- require("myColors")
 
 
+-- Look of the current profile (profiles/*/hypr.lua). Change it with Super + O.
+local found, look = pcall(dofile, os.getenv("HOME") .. "/.config/ascii-profile/hypr.lua")
+if not found then
+    look = { rounding = 0, gaps_in = 4, gaps_out = 8, animations = false, shadow = false, blur = { enabled = false } }
+end
+
+
 ------------------
 ---- MONITORS ----
 ------------------
@@ -37,7 +44,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "kitty"
 local fileManager = "dolphin"
-local menu        = "wofi --show drun --prompt 'Buscar app:'"
+local menu        = "cd ~ && wofi --show drun --prompt 'Buscar app:'"
 
 
 -------------------
@@ -56,10 +63,7 @@ local menu        = "wofi --show drun --prompt 'Buscar app:'"
 -- end)
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("~/.local/bin/penguin")
-    hl.exec_cmd("~/.local/bin/penguin moon")
-    hl.exec_cmd("~/.local/bin/ascii-widgets")
-    hl.exec_cmd("~/.local/bin/control-center start")
+    hl.exec_cmd("~/.local/bin/ascii-profile start") -- penguin, moon, widgets and notifications
     hl.exec_cmd("command -v hypridle >/dev/null 2>&1 && exec hypridle") -- locks the screen when idle
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1") -- password prompts for GUI apps
     hl.exec_cmd("command -v waybar >/dev/null 2>&1 && exec waybar")
@@ -102,8 +106,8 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
 hl.config({
     general = {
-        gaps_in  = 4,
-        gaps_out = 8,
+        gaps_in  = look.gaps_in,
+        gaps_out = look.gaps_out,
 
         border_size = 1,
 
@@ -123,30 +127,33 @@ hl.config({
     },
 
     decoration = {
-        rounding = 0,
+        rounding = look.rounding,
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
 
         shadow = {
-            enabled = false,
+            enabled      = look.shadow,
+            range        = 24,
+            render_power = 3,
+            color        = "rgba(00000073)",
         },
 
         -- Frosted glass. Opaque windows skip it, so only translucent ones pay for it
         blur = {
-            enabled    = true,
-            size       = 6,
-            passes     = 3,
+            enabled    = look.blur.enabled,
+            size       = look.blur.size,
+            passes     = look.blur.passes,
             noise      = 0.02,
             contrast   = 1.0,
             brightness = 0.6, -- keeps text readable over the white belly
-            vibrancy   = 0.2,
+            vibrancy   = look.blur.vibrancy,
         },
     },
 
     animations = {
-        enabled = true,
+        enabled = look.animations,
     },
 })
 
@@ -304,6 +311,7 @@ hl.bind(mainMod .. " + D", hl.dsp.exec_cmd([[
     fi
 ]]))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.local/bin/control-center toggle")) -- control center
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.local/bin/ascii-profile menu")) -- choose a profile
 hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd("~/.local/bin/overview")) -- all workspaces, like Mission Control
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
@@ -400,6 +408,15 @@ hl.layer_rule({
     blur  = true,
     ignore_alpha = 0.02, -- keep low, or very clear glass loses its blur
 })
+
+if look.glass_bar then
+    hl.layer_rule({
+        name  = "glass-bar",
+        match = { namespace = "^(waybar|wofi)$" },
+        blur  = true,
+        ignore_alpha = 0.02,
+    })
+end
 
 -- The penguin also shows, still moving, on top of the lock screen
 hl.layer_rule({

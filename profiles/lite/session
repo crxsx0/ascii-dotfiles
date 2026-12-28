@@ -1,0 +1,3 @@
+# Read by bin/ascii-profile
+moon=no
+panel=ascii # no daemon besides dunst

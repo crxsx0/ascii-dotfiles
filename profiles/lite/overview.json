@@ -1,0 +1,54 @@
+{
+  "appearance": {
+    "colorSource": "matugen",
+    "rounding": {
+      "unsharpen": 0,
+      "verysmall": 0,
+      "small": 0,
+      "normal": 0,
+      "large": 0,
+      "screenRounding": 0,
+      "windowRounding": 0
+    },
+    "font": {
+      "family": {
+        "main": "JetBrains Mono",
+        "title": "JetBrains Mono",
+        "expressive": "JetBrains Mono"
+      }
+    },
+    "animation": {
+      "duration": {
+        "elementMove": 0,
+        "elementMoveEnter": 0,
+        "elementMoveFast": 0
+      }
+    }
+  },
+  "overview": {
+    "rows": 2,
+    "columns": 3,
+    "scale": 0.29,
+    "hideEmptyRows": false,
+    "showSpecialWorkspaces": false,
+    "previewMode": "event",
+    "emptyWorkspaceWallpaper": "../../wallpaper.png",
+    "effects": {
+      "enableBackdrop": true,
+      "backdropOpacity": 0.7,
+      "enableBlur": false,
+      "panelOpacity": 1,
+      "workspaceOpacity": 0.8,
+      "emptyWorkspaceWallpaperOverlayOpacity": 0,
+      "windowOverlayOpacity": 0
+    },
+    "workspaceSpacing": 16,
+    "backgroundPadding": 20
+  },
+  "position": {
+    "topMargin": 170
+  },
+  "windowPreview": {
+    "showIcons": false
+  }
+}

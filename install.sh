@@ -42,6 +42,10 @@ install -Dm755 "$repo/widgets/target/release/ascii-control" "$HOME/.local/bin/as
 
 install -Dm755 "$repo/bin/control-center" "$HOME/.local/bin/control-center"
 install -Dm755 "$repo/bin/overview" "$HOME/.local/bin/overview"
+install -Dm755 "$repo/bin/ascii-profile" "$HOME/.local/bin/ascii-profile"
+
+# First install: pick the profile that suits this machine
+[[ -e "$config/ascii-profile/session" ]] || "$repo/bin/ascii-profile" link "$("$repo/bin/ascii-profile" detect)"
 
 # Workspace overview: nothing to compile, just a pinned version of its files
 overview="$config/quickshell/overview"
@@ -49,7 +53,9 @@ overview="$config/quickshell/overview"
 git -C "$overview" cat-file -e "$overview_version" 2>/dev/null || git -C "$overview" fetch -q
 git -C "$overview" checkout -q "$overview_version"
 cp "$repo/overview/once.qml" "$overview/once.qml"
-ln -sfn "$repo/overview/config.json" "$overview/config.json"
+ln -sfn "$config/ascii-profile/overview.json" "$overview/config.json"
+mkdir -p "$config/dunst/dunstrc.d"
+ln -sfn "$config/ascii-profile/dunst.conf" "$config/dunst/dunstrc.d/50-profile.conf"
 ln -sfn "$repo/overview/wallpaper.png" "$overview/wallpaper.png"
 ln -sfn "$repo/overview/colors.qml" "$overview/common/Appearance.colors.qml"
 
@@ -66,4 +72,5 @@ for file in "${files[@]}"; do
     echo "linked $target"
 done
 
+echo "Profile: $("$repo/bin/ascii-profile" current). Change it with Super + O or ascii-profile lite|balanced|glass"
 echo "Done. Log out and back in to start everything."

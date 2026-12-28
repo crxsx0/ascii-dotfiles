@@ -63,3 +63,6 @@ window#waybar {
 #pulseaudio.muted, #network.disconnected {
     color: #666666;
 }
+
+/* The profile goes last so it wins */
+@import url("../ascii-profile/waybar.css");

@@ -1,0 +1,94 @@
+#!/bin/sh
+# Switches the whole desktop between profiles (folders in profiles/).
+#
+#   ascii-profile menu                  choose from a list (Super + O)
+#   ascii-profile lite|balanced|glass   switch right away
+#   ascii-profile auto                  switch to the one that suits this machine
+#   ascii-profile current | detect      print the current one | the suggested one
+#   ascii-profile start                 start the desktop programs (at login)
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+link="$config/ascii-profile"
+bin="$HOME/.local/bin"
+# The repo is found through the installed links, or from this file inside the repo
+repo=$(dirname "$(dirname "$(readlink -f "$config/hypr/hyprland.lua")")")
+[ -d "$repo/profiles" ] || repo=$(dirname "$(dirname "$(readlink -f "$0")")")
+
+cd "$HOME" || exit 1 # wofi finds its style from here
+
+current() { basename "$(readlink -f "$link")"; }
+
+# Rough guess from RAM, CPU threads and kind of GPU
+detect() {
+    ram=$(awk '/MemTotal/ { print int($2 / 1000000) }' /proc/meminfo)
+    gpu=none
+    for vendor in /sys/class/drm/card*/device/vendor; do
+        [ -r "$vendor" ] || continue
+        case $(cat "$vendor") in
+            0x10de) gpu=dedicated ;;
+            0x1002)
+                vram=$(cat "$(dirname "$vendor")/mem_info_vram_total" 2>/dev/null || echo 0)
+                if [ "$vram" -gt 3000000000 ]; then gpu=dedicated; elif [ $gpu = none ]; then gpu=integrated; fi
+                ;;
+            0x8086) [ $gpu = none ] && gpu=integrated ;;
+        esac
+    done
+    if [ $gpu = none ] || [ "$ram" -lt 6 ] || [ "$(nproc)" -le 2 ]; then
+        echo lite
+    elif [ $gpu = dedicated ] && [ "$ram" -ge 12 ]; then
+        echo glass
+    else
+        echo balanced
+    fi
+}
+
+start() {
+    moon=no panel=swaync
+    . "$link/session"
+    pkill -x penguin
+    pkill -x ascii-widgets
+    sleep 0.2
+    setsid -f "$bin/penguin" >/dev/null 2>&1
+    [ "$moon" = yes ] && setsid -f "$bin/penguin" moon >/dev/null 2>&1
+    setsid -f "$bin/ascii-widgets" >/dev/null 2>&1
+    "$bin/control-center" start
+}
+
+use() {
+    [ -d "$repo/profiles/$1" ] || { echo "No such profile: $1" >&2; exit 2; }
+    ln -sfn "$repo/profiles/$1" "$link"
+    . "$link/session"
+    # shellcheck disable=SC2154
+    "$bin/control-center" use "$panel" >/dev/null
+    hyprctl reload >/dev/null
+    start
+    pkill -USR1 -x kitty                      # reload open terminals
+    [ "$panel" = swaync ] && swaync-client --reload-css --skip-wait >/dev/null 2>&1
+    pkill -x waybar && sleep 0.3
+    setsid -f waybar >/dev/null 2>&1
+    echo "Now using $1"
+}
+
+case $1 in
+    menu)
+        now=$(current) best=$(detect)
+        choice=$(for name in lite balanced glass; do
+            case $name in
+                lite) about="fastest: no blur or animations" ;;
+                balanced) about="square glass" ;;
+                glass) about="rounded glass and shadows" ;;
+            esac
+            mark=" "; [ "$name" = "$now" ] && mark="*"
+            [ "$name" = "$best" ] && about="$about (suggested)"
+            printf '[%s] %-9s %s\n' "$mark" "$name" "$about"
+        done | wofi --dmenu --width 520 --height 170 --prompt 'Profile:')
+        name=$(echo "$choice" | cut -c5- | awk '{ print $1 }')
+        [ -n "$name" ] && use "$name"
+        ;;
+    auto) use "$(detect)" ;;
+    link) ln -sfn "$repo/profiles/$2" "$link" ;; # used by install.sh
+    current) current ;;
+    detect) detect ;;
+    start) start ;;
+    ?*) [ -d "$repo/profiles/$1" ] && use "$1" || { echo "No such profile: $1" >&2; exit 2; } ;;
+    *) sed -n '2,8s/^# \{0,1\}//p' "$0" ;;
+esac

@@ -557,7 +557,7 @@ fn main() -> Result<(), Error> {
         regular: config.font("font")?,
         bold: config.font("font_bold")?,
         icons: config.font("font_icons")?,
-        glass: Glass { tint: config.number("control_tint", 0.45), sheen: config.number("sheen", 0.12) },
+        glass: Glass { tint: config.number("control_tint", 0.45), sheen: config.number("sheen", 0.12), radius: config.number("radius", 0.0) * scale },
         scale,
         system: System::read(),
         scroll: 0,

@@ -81,11 +81,12 @@ fn main() -> Result<(), Error> {
     probe.destroy();
     let (screen_w, screen_h) = state.sizes[PROBE].unwrap_or((1920, 1080));
 
+    let scale = (screen_h as f32 / 1080.0).min(screen_w as f32 / 1920.0);
     let style = Style {
         regular: config.font("font")?,
         bold: config.font("font_bold")?,
-        glass: canvas::Glass { tint: config.number("tint", 0.45), sheen: config.number("sheen", 0.12) },
-        scale: (screen_h as f32 / 1080.0).min(screen_w as f32 / 1920.0),
+        glass: canvas::Glass { tint: config.number("tint", 0.45), sheen: config.number("sheen", 0.12), radius: config.number("radius", 0.0) * scale },
+        scale,
     };
 
     let mut panels = Vec::new();

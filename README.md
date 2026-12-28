@@ -1,6 +1,6 @@
 # ascii-dotfiles
 
-A grayscale, text-only Hyprland desktop inspired by ASCII web design, with an
+A grayscale Hyprland desktop inspired by ASCII web design, with an
 animated penguin made of characters.
 
 ![Desktop](screenshot.png)
@@ -11,13 +11,33 @@ animated penguin made of characters.
 | `kitty/` | Terminal with a frosted glass background |
 | `swaync/` | Notifications and control center (`Super + N`) |
 | `dunst/` | Glass notifications for the experimental control center |
-| `bin/` | `control-center`: opens the panel and switches between the two. `overview`: opens the workspace overview |
+| `bin/` | `control-center`: opens the panel and switches between the two. `overview`: opens the workspace overview. `ascii-profile`: switches profiles |
+| `profiles/` | What changes between `lite`, `balanced` and `glass` |
 | `overview/` | Settings for the workspace overview (`Super + Tab`), based on [quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview). Only runs while open |
 | `sddm/` | Matching login screen (optional) |
 | `waybar/` | Bar with `[01] [02]` workspaces, clock, and CPU, GPU, RAM, volume, battery and network icons |
 | `wofi/` | App launcher style |
 | `penguin/` | The animated penguin, written in Rust (about 8 MB of RAM) |
 | `widgets/` | Glass clock, calendar and system widgets, in Rust (about 5 MB of RAM). Also an experimental control center (about 10 MB, only while open): try it with `control-center use ascii`, go back with `control-center use swaync` |
+
+## Profiles
+
+`Super + O` switches the whole desktop, or run `ascii-profile lite|balanced|glass`.
+The installer picks one from your RAM, CPU and GPU; `ascii-profile auto` does it again.
+
+| | `lite` | `balanced` | `glass` |
+|---|---|---|---|
+| For | Old or low-end PCs | Integrated graphics | Dedicated GPU |
+| Corners | Square | Square | Rounded |
+| Blur | Off | On | Stronger, also on the bar and launcher |
+| Animations | Off | On | On |
+| Shadows | Off | Off | On |
+| Penguin | 4 fps | 12 fps | 15 fps |
+| Moon | Off | On | On |
+| Notifications | dunst and `ascii-control` | SwayNC | SwayNC |
+
+To change one, edit its files in `profiles/` and select it again. To add your own,
+copy a folder and run `ascii-profile` with its name.
 
 ## Install
 
@@ -46,16 +66,14 @@ sudo ~/ascii-dotfiles/sddm/install.sh
   `penguin/penguin.txt` (the drawing). Changes apply on save.
   It fits itself to the screen, slows down on battery and stops behind
   fullscreen windows.
-- **Glass:** `background_opacity` in `kitty/kitty.conf` sets how clear it is, and
-  `decoration.blur` in `hypr/hyprland.lua` how frosted. On a slow GPU use
-  `passes = 1`, or `enabled = false` to turn it off.
-- **Workspace overview:** edit `overview/config.json` and `overview/colors.qml`.
+- **Glass, corners and speed:** they depend on the profile, in `profiles/<name>/`.
+- **Workspace overview:** edit `overview.json` in each profile, and `overview/colors.qml`.
 - **Moon:** same idea, in `penguin/moon.conf` and `penguin/moon.txt`. Any other
   drawing works too: add `name.txt` and `name.conf`, then run `penguin name`.
 - **Widgets:** edit `widgets/widgets.conf` to move, hide or tint them. `Super + D`
   shows the desktop.
 - **Bar:** the palette is at the top of `waybar/style.css`.
-- **Windows:** gaps, borders and shortcuts are in `hypr/hyprland.lua`.
+- **Windows:** borders and shortcuts are in `hypr/hyprland.lua`.
 
 ## Credits
 

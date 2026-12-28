@@ -1,0 +1,10 @@
+/* Solid, no blur */
+:root {
+  --cc-bg: #080808;
+}
+
+.control-center,
+.floating-notifications .notification {
+  background: #080808;
+  backdrop-filter: none;
+}

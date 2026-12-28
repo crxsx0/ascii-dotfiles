@@ -1,0 +1,30 @@
+/* Floating glass pill */
+window#waybar {
+    background: rgba(8, 8, 8, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 17px;
+    color: #cdcdcd;
+}
+
+.modules-left {
+    margin-left: 6px;
+}
+
+.modules-right {
+    margin-right: 6px;
+}
+
+#workspaces button {
+    margin: 5px 1px;
+    padding: 0 7px;
+    border-radius: 11px;
+}
+
+#workspaces button.empty:not(.active) {
+    color: #8c8c8c;
+}
+
+#custom-control {
+    margin: 5px 0;
+    border-radius: 11px;
+}

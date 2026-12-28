@@ -67,9 +67,10 @@
       ]
     },
     "buttons-grid#power": {
-      "buttons-per-row": 2,
+      "buttons-per-row": 3,
       "actions": [
         { "label": "[lock]", "command": "sh -c 'swaync-client --close-panel --skip-wait; sleep 0.3; pidof hyprlock || setsid -f hyprlock >/dev/null 2>&1'" },
+        { "label": "[profile]", "command": "sh -c 'swaync-client --close-panel --skip-wait; sleep 0.3; ~/.local/bin/ascii-profile menu'" },
         { "label": "[power]", "command": "sh -c 'swaync-client --close-panel --skip-wait; sleep 0.3; ~/.local/bin/control-center power'" }
       ]
     }

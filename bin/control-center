@@ -48,6 +48,7 @@ case $1 in
         ;;
     start) start "$current" ;;
     power)
+        cd "$HOME" || exit 1 # wofi finds its style from here
         case $(printf 'cancel\nlog out\nrestart\nshut down\n' | wofi --dmenu --width 300 --height 200 --prompt 'Power:') in
             'log out') hyprctl dispatch 'hl.dsp.exit()' ;;
             restart) systemctl reboot ;;

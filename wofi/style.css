@@ -32,3 +32,6 @@
 #text:selected {
     color: #080808;
 }
+
+/* The profile goes last so it wins. wofi looks for it from the folder it runs in: home */
+@import url(".config/ascii-profile/wofi.css");
