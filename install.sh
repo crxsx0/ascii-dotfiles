@@ -44,6 +44,7 @@ install -Dm755 "$repo/bin/control-center" "$HOME/.local/bin/control-center"
 install -Dm755 "$repo/bin/overview" "$HOME/.local/bin/overview"
 install -Dm755 "$repo/bin/ascii-profile" "$HOME/.local/bin/ascii-profile"
 
+mkdir -p "$config"
 # First install: pick the profile that suits this machine
 [[ -e "$config/ascii-profile/session" ]] || "$repo/bin/ascii-profile" link "$("$repo/bin/ascii-profile" detect)"
 
