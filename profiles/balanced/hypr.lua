@@ -6,5 +6,5 @@ return {
     animations = true,
     shadow     = false,
     blur       = { enabled = true, size = 6, passes = 3, vibrancy = 0.2 },
-    glass_bar  = false, -- blur behind the bar and the launcher
+    glass_bar  = false, -- blur behind the bar
 }

@@ -12,8 +12,6 @@ bin="$HOME/.local/bin"
 # The repo: next to this file when run from there, or where the installed links point
 repo=$(dirname "$(dirname "$(readlink -f "$0")")")
 [ -d "$repo/profiles" ] || repo=$(dirname "$(dirname "$(readlink -f "$config/hypr/hyprland.lua")")")
-cd "$HOME" || exit 1 # wofi finds its style from here
-
 current() { basename "$(readlink -f "$link")"; }
 
 # Rough guess from RAM, CPU threads and kind of GPU
@@ -69,6 +67,7 @@ use() {
 
 case $1 in
     menu)
+        pkill -x fuzzel && exit # press again to close
         now=$(current) best=$(detect)
         choice=$(for name in lite balanced glass; do
             case $name in
@@ -79,7 +78,7 @@ case $1 in
             mark=" "; [ "$name" = "$now" ] && mark="*"
             [ "$name" = "$best" ] && about="$about (suggested)"
             printf '[%s] %-9s %s\n' "$mark" "$name" "$about"
-        done | wofi --dmenu --width 520 --height 170 --prompt 'Profile:')
+        done | fuzzel --dmenu --minimal-lines --width 54 --placeholder profile --select "[*]")
         name=$(echo "$choice" | cut -c5- | awk '{ print $1 }')
         [ -n "$name" ] && use "$name"
         ;;

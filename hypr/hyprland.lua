@@ -44,7 +44,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "kitty"
 local fileManager = "dolphin"
-local menu        = "cd ~ && wofi --show drun --prompt 'Buscar app:'"
+local menu        = "pkill -x fuzzel || fuzzel" -- press again to close
 
 
 -------------------
@@ -404,7 +404,7 @@ hl.window_rule({
 -- Glass notifications and widgets
 hl.layer_rule({
     name  = "glass-layers",
-    match = { namespace = "^(notifications|widget-.*|control-center|swaync-.*|quickshell:overview.*)$" },
+    match = { namespace = "^(notifications|widget-.*|control-center|swaync-.*|quickshell:overview.*|launcher)$" },
     blur  = true,
     ignore_alpha = 0.02, -- keep low, or very clear glass loses its blur
 })
@@ -412,7 +412,7 @@ hl.layer_rule({
 if look.glass_bar then
     hl.layer_rule({
         name  = "glass-bar",
-        match = { namespace = "^(waybar|wofi)$" },
+        match = { namespace = "^waybar$" },
         blur  = true,
         ignore_alpha = 0.02,
     })

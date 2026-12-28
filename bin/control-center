@@ -48,8 +48,8 @@ case $1 in
         ;;
     start) start "$current" ;;
     power)
-        cd "$HOME" || exit 1 # wofi finds its style from here
-        case $(printf 'cancel\nlog out\nrestart\nshut down\n' | wofi --dmenu --width 300 --height 200 --prompt 'Power:') in
+        pkill -x fuzzel && exit # press again to close
+        case $(printf 'cancel\nlog out\nrestart\nshut down\n' | fuzzel --dmenu --minimal-lines --width 20 --placeholder power) in
             'log out') hyprctl dispatch 'hl.dsp.exit()' ;;
             restart) systemctl reboot ;;
             'shut down') systemctl poweroff ;;

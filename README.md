@@ -16,7 +16,7 @@ animated penguin made of characters.
 | `overview/` | Settings for the workspace overview (`Super + Tab`), based on [quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview). Only runs while open |
 | `sddm/` | Matching login screen (optional) |
 | `waybar/` | Bar with `[01] [02]` workspaces, clock, and CPU, GPU, RAM, volume, battery and network icons |
-| `wofi/` | App launcher style |
+| `fuzzel/` | App launcher (`Super + R`) and menus |
 | `penguin/` | The animated penguin, written in Rust (about 8 MB of RAM) |
 | `widgets/` | Glass clock, calendar and system widgets, in Rust (about 5 MB of RAM). Also an experimental control center (about 10 MB, only while open): try it with `control-center use ascii`, go back with `control-center use swaync` |
 
@@ -29,7 +29,7 @@ The installer picks one from your RAM, CPU and GPU; `ascii-profile auto` does it
 |---|---|---|---|
 | For | Old or low-end PCs | Integrated graphics | Dedicated GPU |
 | Corners | Square | Square | Rounded |
-| Blur | Off | On | Stronger, also on the bar and launcher |
+| Blur | Off | On | Stronger, also on the bar |
 | Animations | Off | On | On |
 | Shadows | Off | Off | On |
 | Penguin | 4 fps | 12 fps | 15 fps |
@@ -44,7 +44,7 @@ copy a folder and run `ascii-profile` with its name.
 Needs Arch Linux and Hyprland 0.55 or newer (Lua config).
 
 ```bash
-sudo pacman -S --needed hyprland kitty wofi waybar ttf-jetbrains-mono \
+sudo pacman -S --needed hyprland kitty fuzzel waybar ttf-jetbrains-mono \
     pipewire-pulse wireplumber rust \
     hyprlock hypridle swaync dunst quickshell polkit-kde-agent noto-fonts-emoji ttf-nerd-fonts-symbols-mono
 git clone https://github.com/crxsx0/ascii-dotfiles.git ~/ascii-dotfiles

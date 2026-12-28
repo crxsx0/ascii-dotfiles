@@ -16,7 +16,7 @@ files=(
     waybar/config.jsonc
     waybar/style.css
     waybar/gpu.sh
-    wofi/style.css
+    fuzzel/fuzzel.ini
     kitty/kitty.conf
     dunst/dunstrc
     swaync/config.json
