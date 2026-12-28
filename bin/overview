@@ -1,0 +1,4 @@
+#!/bin/sh
+# Opens or closes the workspace overview (Super + Tab). Nothing runs while it is closed.
+file="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/overview/once.qml"
+qs ipc -p "$file" call overview close >/dev/null 2>&1 || exec qs -p "$file" >/dev/null 2>&1

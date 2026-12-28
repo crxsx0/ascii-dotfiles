@@ -11,7 +11,8 @@ animated penguin made of characters.
 | `kitty/` | Terminal with a frosted glass background |
 | `swaync/` | Notifications and control center (`Super + N`) |
 | `dunst/` | Glass notifications for the experimental control center |
-| `bin/` | `control-center`: opens the panel and switches between the two. `build-hyprexpo`: builds the workspace overview (`Super + Tab`) |
+| `bin/` | `control-center`: opens the panel and switches between the two. `overview`: opens the workspace overview |
+| `overview/` | Settings for the workspace overview (`Super + Tab`), based on [quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview). Only runs while open |
 | `sddm/` | Matching login screen (optional) |
 | `waybar/` | Bar with `[01] [02]` workspaces, clock, and CPU, GPU, RAM, volume, battery and network icons |
 | `wofi/` | App launcher style |
@@ -25,7 +26,7 @@ Needs Arch Linux and Hyprland 0.55 or newer (Lua config).
 ```bash
 sudo pacman -S --needed hyprland kitty wofi waybar ttf-jetbrains-mono \
     pipewire-pulse wireplumber rust \
-    hyprlock hypridle swaync dunst polkit-kde-agent noto-fonts-emoji ttf-nerd-fonts-symbols-mono
+    hyprlock hypridle swaync dunst quickshell polkit-kde-agent noto-fonts-emoji ttf-nerd-fonts-symbols-mono
 git clone https://github.com/crxsx0/ascii-dotfiles.git ~/ascii-dotfiles
 ~/ascii-dotfiles/install.sh
 ```
@@ -48,9 +49,7 @@ sudo ~/ascii-dotfiles/sddm/install.sh
 - **Glass:** `background_opacity` in `kitty/kitty.conf` sets how clear it is, and
   `decoration.blur` in `hypr/hyprland.lua` how frosted. On a slow GPU use
   `passes = 1`, or `enabled = false` to turn it off.
-- **Workspace overview (optional):** run `bin/build-hyprexpo` once, and again after
-  every Hyprland update. It uses the [maintained fork](https://github.com/sandwichfarm/hyprexpo)
-  of hyprexpo.
+- **Workspace overview:** edit `overview/config.json` and `overview/colors.qml`.
 - **Moon:** same idea, in `penguin/moon.conf` and `penguin/moon.txt`. Any other
   drawing works too: add `name.txt` and `name.conf`, then run `penguin name`.
 - **Widgets:** edit `widgets/widgets.conf` to move, hide or tint them. `Super + D`

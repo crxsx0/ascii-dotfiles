@@ -133,7 +133,7 @@ fn main() -> Result<(), Error> {
             if current.is_some() && current != modified {
                 return restart();
             }
-            paused = system::fullscreen();
+            paused = system::covered();
             current_tick = if system::on_battery() { battery_tick } else { tick };
         }
         if state.closed {

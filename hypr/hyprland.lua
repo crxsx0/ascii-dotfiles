@@ -270,6 +270,12 @@ hl.gesture({
     action = "workspace"
 })
 
+hl.gesture({
+    fingers = 3,
+    direction = "up",
+    action = function() hl.exec_cmd("~/.local/bin/overview") end
+})
+
 -- Example per-device config
 -- See https://wiki.hypr.land/configuring/core/devices/ for more
 hl.device({
@@ -298,76 +304,7 @@ hl.bind(mainMod .. " + D", hl.dsp.exec_cmd([[
     fi
 ]]))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.local/bin/control-center toggle")) -- control center
--- Workspace overview, like Mission Control (plugin built by bin/build-hyprexpo).
--- Without the plugin, everything here is skipped.
-local expoFile = os.getenv("HOME") .. "/.local/lib/hyprexpo.so"
-local expoInstalled = io.open(expoFile, "r")
-if expoInstalled then
-    expoInstalled:close()
-    hl.plugin.load(expoFile)
-end
-
-for _, plugin in ipairs(hl.get_loaded_plugins()) do
-    if plugin.name == "hyprexpo" then
-        hl.config({
-            plugin = {
-                hyprexpo = {
-                    columns          = 3,
-                    rows             = 2,
-                    workspace_method = "first 1",
-                    overview_mode    = "grid",
-                    gaps_in          = 24,
-                    gaps_out         = 48,
-                    bg_col           = "rgb(080808)",
-                    cancel_key       = "escape",
-
-                    -- Three fingers up on a touchpad
-                    gesture_fingers   = 3,
-                    gesture_direction = "up",
-
-                    border_width         = 1,
-                    border_color         = "rgb(3a3a3a)",
-                    border_color_current = "rgb(e1e1e1)",
-                    border_color_focus   = "rgb(ffffff)",
-                    border_color_hover   = "rgb(b4b4b4)",
-
-                    drag_drop_proxy_color        = "rgba(ffffff22)",
-                    drag_drop_proxy_active_color = "rgba(ffffff44)",
-
-                    -- [01], same as the bar
-                    label_text_mode     = "token",
-                    label_token_map     = "[01],[02],[03],[04],[05],[06]",
-                    label_position      = "bottom-left",
-                    label_offset_x      = 12,
-                    label_offset_y      = 12,
-                    label_font_family   = "JetBrains Mono",
-                    label_font_size     = 14,
-                    label_bg_shape      = "rounded",
-                    label_bg_rounding   = 0,
-                    label_padding       = 4,
-                    label_bg_color      = "rgba(080808cc)",
-                    label_color_default = "rgb(b4b4b4)",
-                    label_color_hover   = "rgb(ffffff)",
-                    label_color_focus   = "rgb(ffffff)",
-                    label_color_current = "rgb(ffffff)",
-                },
-            },
-        })
-
-        local function expo() hl.plugin.hyprexpo.expo("toggle") end
-        hl.bind(mainMod .. " + TAB", expo)
-
-        -- Keys while it is open; numbers and Esc work on their own
-        hl.define_submap("hyprexpo", function()
-            hl.bind(mainMod .. " + TAB", expo)
-            for _, direction in ipairs({ "left", "right", "up", "down" }) do
-                hl.bind(direction, function() hl.plugin.hyprexpo.kb_focus(direction) end)
-            end
-            hl.bind("return", function() hl.plugin.hyprexpo.kb_confirm() end)
-        end)
-    end
-end
-
+hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd("~/.local/bin/overview")) -- all workspaces, like Mission Control
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
@@ -459,9 +396,16 @@ hl.window_rule({
 -- Glass notifications and widgets
 hl.layer_rule({
     name  = "glass-layers",
-    match = { namespace = "^(notifications|widget-.*|control-center|swaync-.*)$" },
+    match = { namespace = "^(notifications|widget-.*|control-center|swaync-.*|quickshell:overview.*)$" },
     blur  = true,
     ignore_alpha = 0.02, -- keep low, or very clear glass loses its blur
+})
+
+-- The penguin also shows, still moving, on top of the lock screen
+hl.layer_rule({
+    name  = "penguin-on-lock",
+    match = { namespace = "^penguin$" },
+    above_lock = 1,
 })
 
 -- Hyprland-run windowrule

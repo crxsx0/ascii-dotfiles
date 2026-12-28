@@ -16,19 +16,22 @@ pub fn on_battery() -> bool {
         .any(|s| fs::read_to_string(s.path().join("status")).is_ok_and(|t| t.trim() == "Discharging"))
 }
 
-/// True if the active workspace has a fullscreen window. False outside Hyprland.
-pub fn fullscreen() -> bool {
-    active_workspace().is_some_and(|json| json.contains("\"hasfullscreen\": true"))
+/// True if a fullscreen window covers the figure. False outside Hyprland.
+/// The lock screen shows the figure on top of everything, so it never counts as covered.
+pub fn covered() -> bool {
+    let says = |request, text| ask(request).is_some_and(|json| json.contains(text));
+    says("j/activeworkspace", "\"hasfullscreen\": true") && !says("j/locked", "\"locked\": true")
 }
 
-fn active_workspace() -> Option<String> {
+/// Sends a request to Hyprland and returns its answer.
+fn ask(request: &str) -> Option<String> {
     let path = PathBuf::from(env::var_os("XDG_RUNTIME_DIR")?)
         .join("hypr")
         .join(env::var_os("HYPRLAND_INSTANCE_SIGNATURE")?)
         .join(".socket.sock");
     let mut socket = UnixStream::connect(path).ok()?;
     socket.set_read_timeout(Some(Duration::from_millis(200))).ok()?;
-    socket.write_all(b"j/activeworkspace").ok()?;
+    socket.write_all(request.as_bytes()).ok()?;
     let mut reply = String::new();
     socket.read_to_string(&mut reply).ok()?;
     Some(reply)

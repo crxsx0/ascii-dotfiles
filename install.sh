@@ -7,11 +7,12 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 backup="$config/ascii-backup/$(date +%Y%m%d-%H%M%S)"
 
+overview_version=4fc131d7eedb594cf9b4c2a081e65b82a036751f
+
 files=(
     hypr/hyprland.lua
     hypr/hyprlock.conf
     hypr/hypridle.conf
-    hypr/lock.png
     waybar/config.jsonc
     waybar/style.css
     waybar/gpu.sh
@@ -40,6 +41,17 @@ install -Dm755 "$repo/widgets/target/release/ascii-widgets" "$HOME/.local/bin/as
 install -Dm755 "$repo/widgets/target/release/ascii-control" "$HOME/.local/bin/ascii-control"
 
 install -Dm755 "$repo/bin/control-center" "$HOME/.local/bin/control-center"
+install -Dm755 "$repo/bin/overview" "$HOME/.local/bin/overview"
+
+# Workspace overview: nothing to compile, just a pinned version of its files
+overview="$config/quickshell/overview"
+[[ -d "$overview/.git" ]] || git clone -q https://github.com/Shanu-Kumawat/quickshell-overview "$overview"
+git -C "$overview" cat-file -e "$overview_version" 2>/dev/null || git -C "$overview" fetch -q
+git -C "$overview" checkout -q "$overview_version"
+cp "$repo/overview/once.qml" "$overview/once.qml"
+ln -sfn "$repo/overview/config.json" "$overview/config.json"
+ln -sfn "$repo/overview/wallpaper.png" "$overview/wallpaper.png"
+ln -sfn "$repo/overview/colors.qml" "$overview/common/Appearance.colors.qml"
 
 for file in "${files[@]}"; do
     target="$config/$file"
