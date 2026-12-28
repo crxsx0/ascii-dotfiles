@@ -11,7 +11,7 @@ animated penguin made of characters.
 | `kitty/` | Terminal with a frosted glass background |
 | `swaync/` | Notifications and control center (`Super + N`) |
 | `dunst/` | Glass notifications for the experimental control center |
-| `bin/` | `control-center`: opens the panel and switches between the two |
+| `bin/` | `control-center`: opens the panel and switches between the two. `build-hyprexpo`: builds the workspace overview (`Super + Tab`) |
 | `sddm/` | Matching login screen (optional) |
 | `waybar/` | Bar with `[01] [02]` workspaces, clock, and CPU, GPU, RAM, volume, battery and network icons |
 | `wofi/` | App launcher style |
@@ -48,6 +48,9 @@ sudo ~/ascii-dotfiles/sddm/install.sh
 - **Glass:** `background_opacity` in `kitty/kitty.conf` sets how clear it is, and
   `decoration.blur` in `hypr/hyprland.lua` how frosted. On a slow GPU use
   `passes = 1`, or `enabled = false` to turn it off.
+- **Workspace overview (optional):** run `bin/build-hyprexpo` once, and again after
+  every Hyprland update. It uses the [maintained fork](https://github.com/sandwichfarm/hyprexpo)
+  of hyprexpo.
 - **Moon:** same idea, in `penguin/moon.conf` and `penguin/moon.txt`. Any other
   drawing works too: add `name.txt` and `name.conf`, then run `penguin name`.
 - **Widgets:** edit `widgets/widgets.conf` to move, hide or tint them. `Super + D`
