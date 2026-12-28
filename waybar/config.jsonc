@@ -1,4 +1,5 @@
 {
+    // The \uXXXX codes are icons: https://www.nerdfonts.com/cheat-sheet
     // WHAT the bar shows. Its look lives in style.css
     "layer": "top",
     "position": "top",
@@ -6,7 +7,8 @@
 
     "modules-left": ["hyprland/workspaces"],
     "modules-center": ["clock"],
-    "modules-right": ["cpu", "memory", "pulseaudio", "network"],
+    // battery only shows up on laptops
+    "modules-right": ["cpu", "memory", "pulseaudio", "battery", "network"],
 
     // Hyprland reports the active workspace; this only draws [01] [02]...
     "hyprland/workspaces": {
@@ -25,19 +27,26 @@
         "tooltip": false
     },
 
-    "cpu": { "format": "CPU {usage:02}%", "interval": 5, "tooltip": false },
-    "memory": { "format": "RAM {percentage:02}%", "interval": 5, "tooltip": false },
+    "cpu": { "format": "<span font='Symbols Nerd Font Mono 11'>\uf4bc</span> {usage:02}%", "interval": 5, "tooltip": false },
+    "memory": { "format": "<span font='Symbols Nerd Font Mono 11'>\uefc5</span> {percentage:02}%", "interval": 5, "tooltip": false },
 
     "pulseaudio": {
-        "format": "VOL {volume}%",
-        "format-muted": "VOL --",
+        "format": "<span font='Symbols Nerd Font Mono 11'>\uf028</span> {volume}%",
+        "format-muted": "<span font='Symbols Nerd Font Mono 11'>\uf026</span> --",
+        "tooltip": false
+    },
+
+    "battery": {
+        "format": "<span font='Symbols Nerd Font Mono 11'>\uf240</span> {capacity}%",
+        "format-charging": "<span font='Symbols Nerd Font Mono 11'>\uf0e7</span> {capacity}%",
+        "states": { "critical": 15 },
         "tooltip": false
     },
 
     "network": {
-        "format-ethernet": "NET UP",
-        "format-wifi": "NET {signalStrength}%",
-        "format-disconnected": "NET --",
+        "format-ethernet": "<span font='Symbols Nerd Font Mono 11'>\udb80\ude00</span> UP",
+        "format-wifi": "<span font='Symbols Nerd Font Mono 11'>\uf1eb</span> {signalStrength}%",
+        "format-disconnected": "<span font='Symbols Nerd Font Mono 11'>\udb83\udc9c</span> --",
         "tooltip": false
     }
 }

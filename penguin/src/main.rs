@@ -1,12 +1,14 @@
-//! Animated ASCII penguin, drawn between the wallpaper and the windows.
+//! Animated ASCII penguin, drawn on the desktop background.
 //!
 //!   config.rs   reads penguin.conf
 //!   figure.rs   decides which glyph goes in each cell (the motion)
 //!   painter.rs  turns cells into pixels
+//!   system.rs   checks for battery and fullscreen windows
 //!   main.rs     talks to Wayland and keeps the pace
 mod config;
 mod figure;
 mod painter;
+mod system;
 
 use std::{
     os::{fd::AsFd, unix::process::CommandExt},
@@ -32,9 +34,13 @@ use wayland_protocols_wlr::layer_shell::v1::client::{
 
 type Error = Box<dyn std::error::Error>;
 
+/// How much of the screen height the penguin fills with `cell = auto`.
+const SCREEN_PERCENT: usize = 82;
+
 #[derive(Default)]
 struct State {
     ready: bool,         // the compositor accepted the surface
+    size: (u32, u32),    // size it gave us
     frame_pending: bool, // the previous frame isn't on screen yet
     busy: [bool; 2],     // buffers the compositor is still reading
     closed: bool,
@@ -44,10 +50,8 @@ fn main() -> Result<(), Error> {
     let config = config::Config::load();
     let modified = config::modified();
     let mut figure = figure::Figure::new(&config);
-    let painter = painter::Painter::new(&config);
-    let size = painter.size;
-    let (width, height) = (figure.cols * size, figure.rows * size);
-    let tick = Duration::from_secs_f32(1.0 / config.number("fps", 12.0f32).clamp(1.0, 60.0));
+    let tick_for = |key, default: f32| Duration::from_secs_f32(1.0 / config.number(key, default).clamp(1.0, 60.0));
+    let (tick, battery_tick) = (tick_for("fps", 12.0), tick_for("battery_fps", 6.0));
 
     let connection = Connection::connect_to_env()?;
     let (globals, mut queue) = registry_queue_init::<State>(&connection)?;
@@ -57,8 +61,27 @@ fn main() -> Result<(), Error> {
     let layer_shell: ZwlrLayerShellV1 = globals.bind(&qh, 1..=4, ())?;
 
     let surface = compositor.create_surface(&qh, ());
-    let layer = layer_shell.get_layer_surface(&surface, None, Layer::Bottom, "penguin".into(), &qh, ());
-    let margin = config.number("margin", 120);
+    let layer = layer_shell.get_layer_surface(&surface, None, Layer::Background, "penguin".into(), &qh, ());
+    layer.set_exclusive_zone(-1); // don't get pushed around by the bar
+
+    // Ask for the whole screen first, just to learn how big it is
+    let mut state = State::default();
+    layer.set_anchor(Anchor::all());
+    layer.set_size(0, 0);
+    surface.commit();
+    while !state.ready && !state.closed {
+        queue.blocking_dispatch(&mut state)?;
+    }
+    let (screen_w, screen_h) = (state.size.0 as usize, state.size.1 as usize);
+    let auto_size = (screen_h * SCREEN_PERCENT / 100 / figure.rows).min(screen_w / figure.cols);
+    let painter = painter::Painter::new(&config, auto_size);
+    let size = painter.size;
+    let (width, height) = (figure.cols * size, figure.rows * size);
+
+    // Then take only the corner we need
+    state.ready = false;
+    let room = screen_w.saturating_sub(width) as i32;
+    let margin = config.number("margin", 120).min(room / 2);
     layer.set_anchor(match config.text("position") {
         "left" => Anchor::Bottom | Anchor::Left,
         "center" => Anchor::Bottom,
@@ -66,7 +89,6 @@ fn main() -> Result<(), Error> {
     });
     layer.set_margin(0, margin, 0, margin);
     layer.set_size(width as u32, height as u32);
-    layer.set_exclusive_zone(-1); // don't get pushed around by the bar
     let no_input = compositor.create_region(&qh, ());
     surface.set_input_region(Some(&no_input)); // clicks go through
     surface.commit();
@@ -88,7 +110,8 @@ fn main() -> Result<(), Error> {
     let mut last = 0;
     let mut cells = Vec::new();
 
-    let mut state = State::default();
+    let mut paused = false;
+    let mut current_tick = tick;
     let start = Instant::now();
     let mut next_frame = start;
     let mut next_check = start;
@@ -104,6 +127,8 @@ fn main() -> Result<(), Error> {
             if current.is_some() && current != modified {
                 return restart();
             }
+            paused = system::fullscreen();
+            current_tick = if system::on_battery() { battery_tick } else { tick };
         }
         if state.closed {
             sleep(Duration::from_secs(1)); // e.g. the monitor was unplugged
@@ -111,8 +136,8 @@ fn main() -> Result<(), Error> {
         }
 
         let free = [1 - last, last].into_iter().find(|&i| !state.busy[i]);
-        if let (true, false, true, Some(i)) = (state.ready, state.frame_pending, now >= next_frame, free) {
-            next_frame = now + tick;
+        if let (true, false, true, Some(i)) = (state.ready && !paused, state.frame_pending, now >= next_frame, free) {
+            next_frame = now + current_tick;
             figure.frame((now - start).as_secs_f32(), &mut cells);
             let image = &mut map[i * bytes..(i + 1) * bytes];
             for r in 0..figure.rows {
@@ -144,7 +169,7 @@ fn main() -> Result<(), Error> {
         // Sleep until the next frame or until the compositor says something
         queue.flush()?;
         if let Some(guard) = queue.prepare_read() {
-            let waiting_for_tick = state.ready && !state.frame_pending && next_frame > now;
+            let waiting_for_tick = state.ready && !paused && !state.frame_pending && next_frame > now;
             let deadline = if waiting_for_tick { next_frame.min(next_check) } else { next_check };
             let left = deadline.saturating_duration_since(Instant::now());
             let timeout = Timespec { tv_sec: left.as_secs() as _, tv_nsec: left.subsec_nanos() as _ };
@@ -175,8 +200,9 @@ impl Dispatch<ZwlrLayerSurfaceV1, ()> for State {
         _: &QueueHandle<Self>,
     ) {
         match event {
-            zwlr_layer_surface_v1::Event::Configure { serial, .. } => {
+            zwlr_layer_surface_v1::Event::Configure { serial, width, height } => {
                 layer.ack_configure(serial);
+                state.size = (width, height);
                 state.ready = true;
             }
             zwlr_layer_surface_v1::Event::Closed => state.closed = true,

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Links these dotfiles into ~/.config and builds the penguin.
+# Links these dotfiles into ~/.config and builds the penguin and the widgets.
 # Existing files are moved to ~/.config/ascii-backup/<date> first.
 set -euo pipefail
 
@@ -9,11 +9,17 @@ backup="$config/ascii-backup/$(date +%Y%m%d-%H%M%S)"
 
 files=(
     hypr/hyprland.lua
+    hypr/hyprlock.conf
+    hypr/hypridle.conf
+    hypr/lock.png
     waybar/config.jsonc
     waybar/style.css
     wofi/style.css
+    kitty/kitty.conf
+    dunst/dunstrc
     penguin/penguin.conf
     penguin/penguin.txt
+    widgets/widgets.conf
 )
 
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -23,7 +29,9 @@ if ! command -v cargo >/dev/null; then
 fi
 
 cargo build --release --locked --manifest-path "$repo/penguin/Cargo.toml"
+cargo build --release --locked --manifest-path "$repo/widgets/Cargo.toml"
 install -Dm755 "$repo/penguin/target/release/penguin" "$HOME/.local/bin/penguin"
+install -Dm755 "$repo/widgets/target/release/widgets" "$HOME/.local/bin/ascii-widgets"
 
 for file in "${files[@]}"; do
     target="$config/$file"

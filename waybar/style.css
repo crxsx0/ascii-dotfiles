@@ -46,8 +46,13 @@ window#waybar {
     font-weight: bold;
 }
 
-#cpu, #memory, #pulseaudio, #network {
+#cpu, #memory, #pulseaudio, #battery, #network {
     padding: 0 10px;
+}
+
+#battery.critical:not(.charging) {
+    color: @black;
+    background: @light;
 }
 
 #pulseaudio.muted, #network.disconnected {

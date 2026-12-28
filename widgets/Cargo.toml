@@ -1,0 +1,20 @@
+[package]
+name = "widgets"
+version = "0.1.0"
+edition = "2021"
+description = "Glass desktop widgets for Hyprland: clock, calendar and system"
+
+[dependencies]
+ab_glyph = "0.2"
+libc = "0.2"
+memmap2 = "0.9"
+rustix = { version = "1", features = ["event", "fs"] }
+wayland-client = "0.31"
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

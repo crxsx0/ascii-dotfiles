@@ -1,0 +1,32 @@
+[global]
+    font = JetBrains Mono 10
+    width = (260, 380)
+    offset = (12, 12)
+    origin = top-right
+    gap_size = 6
+    padding = 12
+    horizontal_padding = 14
+    frame_width = 1
+    corner_radius = 0
+    icon_position = left
+    max_icon_size = 40
+    markup = full
+    format = "<b>[%a]</b> %s\n%b"
+    # The last two digits are opacity; Hyprland blurs what is behind
+    background = "#0808088c"
+    foreground = "#e1e1e1"
+    frame_color = "#ffffff55"
+    highlight = "#e1e1e1"
+
+[urgency_low]
+    foreground = "#aaaaaa"
+    timeout = 4
+
+[urgency_normal]
+    timeout = 6
+
+[urgency_critical]
+    background = "#e1e1e1e6"
+    foreground = "#080808"
+    frame_color = "#ffffff"
+    timeout = 0

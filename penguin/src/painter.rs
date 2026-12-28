@@ -61,8 +61,9 @@ fn mask(glyph: u8, size: usize) -> Vec<u8> {
 }
 
 impl Painter {
-    pub fn new(config: &Config) -> Self {
-        let size = config.number("cell", 16usize).clamp(4, 64);
+    /// `auto_size` is the cell size to use when the config says `cell = auto`.
+    pub fn new(config: &Config, auto_size: usize) -> Self {
+        let size = config.number("cell", auto_size).clamp(4, 64);
         Painter {
             size,
             masks: GLYPHS.iter().map(|&g| mask(g, size)).collect(),

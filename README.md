@@ -7,10 +7,14 @@ animated penguin made of characters.
 
 | Folder | What it is |
 |---|---|
-| `hypr/` | Hyprland: square 1px borders, no blur, no shadows |
-| `waybar/` | Text-only bar: `[01] [02]`, clock, CPU, RAM, volume, network |
+| `hypr/` | Hyprland, lock screen (`hyprlock`) and idle timer (`hypridle`) |
+| `kitty/` | Terminal with a frosted glass background |
+| `dunst/` | Glass notifications |
+| `sddm/` | Matching login screen (optional) |
+| `waybar/` | Bar with `[01] [02]` workspaces, clock, and CPU, RAM, volume, battery and network icons |
 | `wofi/` | App launcher style |
 | `penguin/` | The animated penguin, written in Rust (about 8 MB of RAM) |
+| `widgets/` | Glass clock, calendar and system widgets, in Rust (about 5 MB of RAM) |
 
 ## Install
 
@@ -18,7 +22,8 @@ Needs Arch Linux and Hyprland 0.55 or newer (Lua config).
 
 ```bash
 sudo pacman -S --needed hyprland kitty wofi waybar ttf-jetbrains-mono \
-    pipewire-pulse wireplumber rust
+    pipewire-pulse wireplumber rust \
+    hyprlock hypridle dunst polkit-kde-agent noto-fonts-emoji ttf-nerd-fonts-symbols-mono
 git clone https://github.com/crxsx0/ascii-dotfiles.git ~/ascii-dotfiles
 ~/ascii-dotfiles/install.sh
 ```
@@ -26,11 +31,23 @@ git clone https://github.com/crxsx0/ascii-dotfiles.git ~/ascii-dotfiles
 The installer links the files into `~/.config`, so editing the repo edits the
 desktop. Anything already there is moved to `~/.config/ascii-backup`.
 
+For the login screen (needs SDDM with Qt 6):
+
+```bash
+sudo ~/ascii-dotfiles/sddm/install.sh
+```
+
 ## Customize
 
 - **Penguin:** edit `penguin/penguin.conf` (motion, position, colors) or
   `penguin/penguin.txt` (the drawing). Changes apply on save.
-  It is 880px tall by default; on small screens lower `cell`, e.g. `cell = 12`.
+  It fits itself to the screen, slows down on battery and stops behind
+  fullscreen windows.
+- **Glass:** `background_opacity` in `kitty/kitty.conf` sets how clear it is, and
+  `decoration.blur` in `hypr/hyprland.lua` how frosted. On a slow GPU use
+  `passes = 1`, or `enabled = false` to turn it off.
+- **Widgets:** edit `widgets/widgets.conf` to move, hide or tint them. `Super + D`
+  shows the desktop.
 - **Bar:** the palette is at the top of `waybar/style.css`.
 - **Windows:** gaps, borders and shortcuts are in `hypr/hyprland.lua`.
 
