@@ -425,6 +425,13 @@ hl.layer_rule({
     above_lock = 1,
 })
 
+-- Glass for apps that can't do it themselves
+hl.window_rule({
+    name    = "glass-apps",
+    match   = { class = "^org\\.kde\\.dolphin$" },
+    opacity = tostring(look.app_opacity or 1.0),
+})
+
 -- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",

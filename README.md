@@ -17,6 +17,7 @@ animated penguin made of characters.
 | `sddm/` | Matching login screen (optional) |
 | `waybar/` | Bar with `[01] [02]` workspaces, clock, and CPU, GPU, RAM, volume, battery and network icons |
 | `fuzzel/` | App launcher (`Super + R`) and menus |
+| `kde/` | Gray colors for Dolphin and other KDE apps |
 | `penguin/` | The animated penguin, written in Rust (about 8 MB of RAM) |
 | `widgets/` | Glass clock, calendar and system widgets, in Rust (about 5 MB of RAM). Also an experimental control center (about 10 MB, only while open): try it with `control-center use ascii`, go back with `control-center use swaync` |
 
@@ -46,7 +47,7 @@ Needs Arch Linux and Hyprland 0.55 or newer (Lua config).
 ```bash
 sudo pacman -S --needed hyprland kitty fuzzel waybar ttf-jetbrains-mono \
     pipewire-pulse wireplumber rust \
-    hyprlock hypridle swaync dunst quickshell polkit-kde-agent noto-fonts-emoji ttf-nerd-fonts-symbols-mono
+    hyprlock hypridle swaync dunst quickshell dolphin breeze-icons polkit-kde-agent noto-fonts-emoji ttf-nerd-fonts-symbols-mono
 git clone https://github.com/crxsx0/ascii-dotfiles.git ~/ascii-dotfiles
 ~/ascii-dotfiles/install.sh
 ```

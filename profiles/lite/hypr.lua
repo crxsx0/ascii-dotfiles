@@ -6,5 +6,6 @@ return {
     animations = false,
     shadow     = false,
     blur       = { enabled = false, size = 1, passes = 1, vibrancy = 0.0 },
+    app_opacity = 1.0, -- file manager
     glass_bar  = false, -- blur behind the bar
 }

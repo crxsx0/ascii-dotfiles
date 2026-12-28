@@ -60,6 +60,17 @@ ln -sfn "$config/ascii-profile/dunst.conf" "$config/dunst/dunstrc.d/50-profile.c
 ln -sfn "$repo/overview/wallpaper.png" "$overview/wallpaper.png"
 ln -sfn "$repo/overview/colors.qml" "$overview/common/Appearance.colors.qml"
 
+# Gray theme for KDE apps. Only these keys change; the rest of kdeglobals stays
+if command -v kwriteconfig6 >/dev/null; then
+    schemes="${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes"
+    mkdir -p "$schemes"
+    ln -sfn "$repo/kde/Ascii.colors" "$schemes/Ascii.colors"
+    kwriteconfig6 --file kdeglobals --group UiSettings --key ColorScheme Ascii
+    kwriteconfig6 --file kdeglobals --group General --key AccentColor 180,180,180
+    kwriteconfig6 --file kdeglobals --group Icons --key Theme breeze-dark
+    kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Fusion
+fi
+
 for file in "${files[@]}"; do
     target="$config/$file"
     [[ "$(readlink -f "$target")" == "$repo/$file" ]] && continue
