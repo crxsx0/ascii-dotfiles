@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
 # Links these dotfiles into ~/.config and builds the penguin and the widgets.
 # Existing files are moved to ~/.config/ascii-backup/<date> first.
+#
+#   ./install.sh           everything but the optional parts
+#   ./install.sh --quota   also the AI quota module for the bar (waybar-ascii-quota)
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 backup="$config/ascii-backup/$(date +%Y%m%d-%H%M%S)"
+
+quota=no
+for option in "$@"; do
+    case $option in
+        --quota) quota=yes ;;
+        *) echo "Unknown option: $option. Use: ./install.sh [--quota]" >&2; exit 2 ;;
+    esac
+done
 
 overview_version=4fc131d7eedb594cf9b4c2a081e65b82a036751f
 
@@ -79,6 +90,18 @@ if command -v kwriteconfig6 >/dev/null; then
     kwriteconfig6 --file kdeglobals --group General --key AccentColor 180,180,180
     kwriteconfig6 --file kdeglobals --group Icons --key Theme breeze-dark
     kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Fusion
+fi
+
+# Optional: AI quota module. An existing install is left as it is
+if [[ $quota == yes && ! -x "$HOME/.local/bin/ascii-quota" ]]; then
+    quota_dir="$HOME/waybar-ascii-quota"
+    fonts="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+    [[ -d "$quota_dir/.git" ]] || git clone -q https://github.com/crxsx0/waybar-ascii-quota.git "$quota_dir"
+    mkdir -p "$fonts"
+    ln -sfn "$quota_dir/bin/ascii-quota" "$HOME/.local/bin/ascii-quota"
+    ln -sfn "$quota_dir/icons/icons.otf" "$fonts/ascii-quota-icons.otf"
+    fc-cache "$fonts"
+    echo "installed ascii-quota in $quota_dir"
 fi
 
 for file in "${files[@]}"; do

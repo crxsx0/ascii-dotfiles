@@ -56,7 +56,7 @@ window#waybar {
     font-weight: bold;
 }
 
-#cpu, #custom-gpu, #memory, #pulseaudio, #battery, #network, #custom-control {
+#custom-quota, #cpu, #custom-gpu, #memory, #pulseaudio, #battery, #network, #custom-control {
     padding: 0 10px;
 }
 

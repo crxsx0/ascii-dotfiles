@@ -63,6 +63,14 @@ git clone https://github.com/crxsx0/ascii-dotfiles.git ~/ascii-dotfiles
 The installer links the files into `~/.config`, so editing the repo edits the
 desktop. Anything already there is moved to `~/.config/ascii-backup`.
 
+Optional: Claude, Codex and other AI quotas in the bar, with
+[waybar-ascii-quota](https://github.com/crxsx0/waybar-ascii-quota) (needs Python 3.11+).
+Without it, the bar just leaves it out.
+
+```bash
+~/ascii-dotfiles/install.sh --quota
+```
+
 For the login screen (needs SDDM with Qt 6):
 
 ```bash

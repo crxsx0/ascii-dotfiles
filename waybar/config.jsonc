@@ -9,7 +9,7 @@
     "modules-left": ["hyprland/workspaces", "custom/new-workspace"],
     "modules-center": ["clock"],
     // battery only shows up on laptops
-    "modules-right": ["cpu", "custom/gpu", "memory", "pulseaudio", "battery", "network", "custom/control"],
+    "modules-right": ["custom/quota", "cpu", "custom/gpu", "memory", "pulseaudio", "battery", "network", "custom/control"],
 
     // Hyprland reports the active workspace; this only draws [01] [02]...
     "hyprland/workspaces": {
@@ -33,6 +33,16 @@
         "format": "{:%H:%M}",
         "format-alt": "{:%Y-%m-%d}",
         "tooltip": false
+    },
+
+    // Optional, hidden when not installed: AI subscription quotas (./install.sh --quota)
+    "custom/quota": {
+        "exec-if": "[ -x ~/.local/bin/ascii-quota ]",
+        "exec": "~/.local/bin/ascii-quota waybar",
+        "return-type": "json",
+        "interval": 60,
+        "signal": 9,
+        "on-click": "~/.local/bin/ascii-quota toggle"
     },
 
     "cpu": { "format": "<span font='Symbols Nerd Font Mono 11'>\uf4bc</span> {usage:02}%", "interval": 5, "tooltip": false },
