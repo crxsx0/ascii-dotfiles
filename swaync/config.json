@@ -61,7 +61,7 @@
         {
           "label": "\uf0f4  awake",
           "type": "toggle",
-          "command": "sh -c 'pkill -x hypridle || setsid -f hypridle'",
+          "command": "sh -c 'pkill -x hypridle || setsid -f hypridle >/dev/null 2>&1'",
           "update-command": "sh -c 'pgrep -x hypridle >/dev/null && echo false || echo true'"
         }
       ]
@@ -69,7 +69,7 @@
     "buttons-grid#power": {
       "buttons-per-row": 2,
       "actions": [
-        { "label": "[lock]", "command": "sh -c 'swaync-client --close-panel --skip-wait; sleep 0.3; pidof hyprlock || setsid -f hyprlock'" },
+        { "label": "[lock]", "command": "sh -c 'swaync-client --close-panel --skip-wait; sleep 0.3; pidof hyprlock || setsid -f hyprlock >/dev/null 2>&1'" },
         { "label": "[power]", "command": "sh -c 'swaync-client --close-panel --skip-wait; sleep 0.3; ~/.local/bin/control-center power'" }
       ]
     }
